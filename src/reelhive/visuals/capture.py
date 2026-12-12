@@ -113,8 +113,20 @@ REGIONS_JS = """(masks, limit) => {
       if (!overlaps) picks.push({label: `${kind}: ${name.slice(0, 80)}`, box});
     }
   }
+  // Small controls are useful pointer targets. Keep the existing section identifiers stable.
+  const controls = [];
+  for (const node of document.querySelectorAll('button,[role=button],a[href]')) {
+    if (masked(node) || node.matches(':disabled')) continue;
+    const r = node.getBoundingClientRect(), style = getComputedStyle(node);
+    if (r.width < 40 || r.height < 24 || style.visibility !== 'visible' || Number(style.opacity) === 0) continue;
+    const label = words(node);
+    if (!label) continue;
+    controls.push({label: 'control: ' + label.slice(0, 80),
+      box: [r.left + scrollX, r.top + scrollY, r.width, r.height].map(Math.round)});
+    if (controls.length >= limit) break;
+  }
   picks.sort((a, b) => a.box[1] - b.box[1] || a.box[0] - b.box[0]);
-  return picks.slice(0, limit);
+  return picks.concat(controls).slice(0, limit);
 }"""
 
 

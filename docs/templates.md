@@ -37,3 +37,7 @@ That makes eleven scene templates, plus the intro and the credit. To add one, se
 ### Scene continuity
 
 The director can set `continuity` to `auto`, `clean` or `overlay`. Automatic carries an adjacent still behind a text explanation, with soft focus and a gentle camera push. Intros break the sequence. A video clip is never replayed as a still. High customization exposes **Slide background**. A screenshot close-up dims everything outside the measured focus area.
+
+### Animated walkthroughs
+
+Select a still in the scene editor, choose **Point** or **Click**, and place the target on its full image. The coordinates in `pointer` are fractions of its width and height. Automatic points to a measured close-up when available. Choose **Scroll** to move down a tall capture or **No pointer** for an uncluttered close-up. Clicks animate over a still and never interact with the live page. Supply the resulting screen as the next shot to show a state change. Clips retain their own motion.

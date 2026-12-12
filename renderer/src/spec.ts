@@ -37,6 +37,8 @@ export interface SceneSpec {
   narration: string;
   hold?: number;
   layout?: ShotLayout;
+  walkthrough?: 'auto' | 'off' | 'point' | 'click' | 'scroll';
+  pointer?: {x: number; y: number} | null;
   continuity?: 'auto' | 'overlay' | 'clean';
   /** photo only: the slow camera move across it. */
   motion?: 'push_in' | 'pull_out' | 'pan_left' | 'pan_right';

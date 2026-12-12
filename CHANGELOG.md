@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-12
+
+### Added
+- Demonstrate a workflow on still images with an animated pointer, click pulse and scrolling. Place targets on a capture in the studio or use measured page controls. Clicks never reach the live site.
+
 ## [0.10.0] - 2026-12-12
 
 ### Added

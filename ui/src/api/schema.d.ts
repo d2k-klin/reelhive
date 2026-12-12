@@ -972,6 +972,14 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
              * @default auto
@@ -1160,6 +1168,14 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
              * @default auto
@@ -1283,6 +1299,14 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
              * @default auto
@@ -1405,6 +1429,14 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
              * @default auto
@@ -1487,6 +1519,14 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
             /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
@@ -1719,6 +1759,14 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
              * @default auto
@@ -1811,6 +1859,14 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
              * @default auto
@@ -1875,6 +1931,13 @@ export interface components {
             /** Subline */
             subline?: string | null;
         };
+        /** Pointer */
+        Pointer: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+        };
         /**
          * PostCopy
          * @description The words that go out with the video, one block per platform.
@@ -1932,6 +1995,14 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
             /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
@@ -2080,6 +2151,14 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
             /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
@@ -2325,6 +2404,14 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
              * @default auto
@@ -2447,6 +2534,14 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
             /**
              * Continuity
              * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject

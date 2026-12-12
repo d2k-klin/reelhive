@@ -85,6 +85,11 @@ class VisualRequest(BaseModel):
     prompt: str | None = Field(None, description="Concept illustration only; never product UI")
 
 
+class Pointer(BaseModel):
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+
+
 class Focus(BaseModel):
     """A part of the image to close in on, as fractions of the image's width and height."""
 
@@ -183,6 +188,10 @@ class _SceneBase(BaseModel):
     duration_override: float | None = Field(None, ge=0.5, le=180)
     voice_override: Voice | None = None
     image_approved: bool = False
+    walkthrough: Literal["auto", "off", "point", "click", "scroll"] = Field(
+        "auto", description="On product stills, point at a region, simulate a click, or scroll a tall page"
+    )
+    pointer: Pointer | None = None
     continuity: Literal["auto", "overlay", "clean"] = Field(
         "auto", description="Overlay an explanation on the preceding image, or use a clean slide for a new subject"
     )

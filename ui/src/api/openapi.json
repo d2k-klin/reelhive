@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.10.0"
+    "version": "0.11.0"
   },
   "paths": {
     "/api/health": {
@@ -2248,6 +2248,29 @@
             "title": "Image Approved",
             "default": false
           },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "continuity": {
             "type": "string",
             "enum": [
@@ -2613,6 +2636,29 @@
             "title": "Image Approved",
             "default": false
           },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "continuity": {
             "type": "string",
             "enum": [
@@ -2919,6 +2965,29 @@
             "title": "Image Approved",
             "default": false
           },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "continuity": {
             "type": "string",
             "enum": [
@@ -3170,6 +3239,29 @@
             "title": "Image Approved",
             "default": false
           },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "continuity": {
             "type": "string",
             "enum": [
@@ -3352,6 +3444,29 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "continuity": {
             "type": "string",
@@ -3809,6 +3924,29 @@
             "title": "Image Approved",
             "default": false
           },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "continuity": {
             "type": "string",
             "enum": [
@@ -3988,6 +4126,29 @@
             "title": "Image Approved",
             "default": false
           },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "continuity": {
             "type": "string",
             "enum": [
@@ -4108,6 +4269,28 @@
         },
         "type": "object",
         "title": "PhotoText"
+      },
+      "Pointer": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "Pointer"
       },
       "PostCopy": {
         "properties": {
@@ -4279,6 +4462,29 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "continuity": {
             "type": "string",
@@ -4542,6 +4748,29 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "continuity": {
             "type": "string",
@@ -5045,6 +5274,29 @@
             "title": "Image Approved",
             "default": false
           },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "continuity": {
             "type": "string",
             "enum": [
@@ -5294,6 +5546,29 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "continuity": {
             "type": "string",
