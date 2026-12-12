@@ -36,6 +36,7 @@ export function embedAssets(spec: Spec, runDir: string): Spec {
     return `/${encodeURIComponent(basename(path))}`;
   };
   return {...spec,
+    ...(spec.preview_context ? {preview_context: dataUrl(spec.preview_context)} : {}),
     theme: {...spec.theme, ...(spec.theme?.logo ? {logo: dataUrl(spec.theme.logo)} : {})},
     scenes: spec.scenes.map(scene => ({...scene,
       visual: scene.visual

@@ -37,6 +37,7 @@ export interface SceneSpec {
   narration: string;
   hold?: number;
   layout?: ShotLayout;
+  continuity?: 'auto' | 'overlay' | 'clean';
   /** photo only: the slow camera move across it. */
   motion?: 'push_in' | 'pull_out' | 'pan_left' | 'pan_right';
   /** The narration's words as spoken, in seconds from the scene's start. */
@@ -75,6 +76,7 @@ export interface Intro {
 
 export interface Spec {
   version: number;
+  preview_context?: string | null;
   theme?: Record<string, string | null>;
   width: number;
   height: number;

@@ -180,6 +180,9 @@ class _SceneBase(BaseModel):
     duration_override: float | None = Field(None, ge=0.5, le=180)
     voice_override: Voice | None = None
     image_approved: bool = False
+    continuity: Literal["auto", "overlay", "clean"] = Field(
+        "auto", description="Overlay an explanation on the preceding image, or use a clean slide for a new subject"
+    )
     visual_request: VisualRequest = VisualRequest()
     visual: VisualAsset | None = None
     audio: str | None = Field(None, description="Narration WAV, relative to the run folder")
@@ -336,6 +339,7 @@ class SoundCue(BaseModel):
 
 class SceneSpec(BaseModel):
     version: int = 2
+    preview_context: str | None = None
     format: str = "16:9"
     width: int = 1920
     height: int = 1080

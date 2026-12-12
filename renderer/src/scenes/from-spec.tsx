@@ -10,6 +10,7 @@
 //   push    anything else: the old shot drifts out, the new one comes in from the same direction
 import {makeScene2D, Img, Node, type View2D} from '@revideo/2d';
 import {all, delay, easeOutCubic, useScene, useThread, type ThreadGenerator, waitFor} from '@revideo/core';
+import {contextFile, carryImage} from '../components/continuity';
 import {backdrop} from '../components/backdrop';
 import {captionBand, captionTrack} from '../components/captions';
 import {type Moment, report} from '../measure';
@@ -57,7 +58,17 @@ function* transition(stage: Stage, prev: Shot | null, next: Shot, seconds: numbe
   next.root.opacity(1);
   if (!prev) return;
   const motions: ThreadGenerator[] = [];
-  if (next.fullBleed) {
+  if (next.context || prev.context) {
+    // Move through the device into the explanation, then pull back to the next product view.
+    if (prev.device) {
+      motions.push(prev.device.frame.position([0, 0], seconds, glide), prev.device.frame.scale(1.22, seconds, glide));
+    }
+    motions.push(prev.root.opacity(0, seconds, easeOutCubic));
+    if (next.fullBleed) {
+      next.root.opacity(0);
+      motions.push(next.root.opacity(1, seconds, glide));
+    }
+  } else if (next.fullBleed) {
     // dissolve: a photo fades in over whatever was there; a pushed photo would show its edge.
     next.root.opacity(0);
     motions.push(next.root.opacity(1, seconds, easeOutCubic));
@@ -128,6 +139,10 @@ export default makeScene2D('from-spec', function* (view: View2D) {
     const shot: Shot = item.kind === 'intro'
       ? yield* introShot(stage, shots, item.intro)
       : yield* TEMPLATES[item.scene.visual && item.scene.template !== 'photo' ? 'image-full' : item.scene.template](stage, shots, item.scene);
+    const previous = items[position - 1];
+    const context = item.kind === 'scene' && contextFile(item.scene,
+      previous?.kind === 'scene' ? previous.scene.visual : null, position === 0 ? spec.preview_context : null);
+    if (context) yield* carryImage(stage, shot, context, duration);
     // The first shot may open already settled (motion.open = 0): a feed autoplays that frame and shows it as the cover.
     const enter = Math.min(!prev && motion.open != null ? motion.open : motion.enter, duration * 0.5);
     const cut = Math.min(motion.transition, enter);
@@ -136,7 +151,7 @@ export default makeScene2D('from-spec', function* (view: View2D) {
     const lead = prev ? cut * CLEAR * 0.8 : 0;
     const startsAt = useThread().time();
     const moments: Moment[] = [
-      {kind: 'cut', at: startsAt, detail: !prev ? 'open' : shot.fullBleed ? 'dissolve' : carried ? 'carry' : settle ? 'settle' : 'push'},
+      {kind: 'cut', at: startsAt, detail: !prev ? 'open' : shot.context || prev.context ? 'dissolve' : shot.fullBleed ? 'dissolve' : carried ? 'carry' : settle ? 'settle' : 'push'},
     ];
     yield* all(
       transition(stage, prev, shot, cut, settle),

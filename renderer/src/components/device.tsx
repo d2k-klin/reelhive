@@ -94,13 +94,30 @@ export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeigh
       x: centre.x, y: centre.y, width: focus.width * size.x * 1.08, height: focus.height * size.y * 1.08,
       radius: (s * 0.01) / closest, stroke: theme.accent, lineWidth: (s * 0.005) / closest, opacity: 0,
     });
+    // Four non-overlapping strips isolate the subject without changing a pixel inside it.
+    const shade = new Rect({opacity: 0});
+    const left = size.x * focus.x, top = size.y * focus.y;
+    const width = size.x * focus.width, height = size.y * focus.height;
+    const strip = (x: number, y: number, w: number, h: number) => {
+      if (w > 0 && h > 0) shade.add(new Rect({
+        x: x + w / 2 - size.x / 2, y: y + h / 2 - size.y / 2, width: w, height: h, fill: '#080d18',
+      }));
+    };
+    strip(0, 0, size.x, top);
+    strip(0, top + height, size.x, size.y - top - height);
+    strip(0, top, left, height);
+    strip(left + width, top, size.x - left - width, height);
+    image.add(shade);
     image.add(ring);
     move = function* (seconds) {
       const {establish, travel} = closeUp(seconds);
       yield* exactly(seconds, delay(establish, all(
         image.scale(closest, travel, glide),
         image.position(target, travel, glide),
-        delay(travel * 0.8, ring.opacity(1, 0.4, easeOutCubic)),
+        delay(travel * 0.65, all(
+          shade.opacity(0.52, travel * 0.35, easeOutCubic),
+          ring.opacity(1, travel * 0.35, easeOutCubic),
+        )),
       )));
     };
   } else if (screenshot && size.y > screenHeight) {

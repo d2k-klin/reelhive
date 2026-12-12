@@ -33,3 +33,7 @@ Choose `dark` to keep a dark backdrop or supply `brand.colors` to set the accent
 Prices, quotes and ratings in `offer` and `review` must come from the sources: the brief or the product data research read on the website. The critic's `claims` check fails anything else, and the fixer copies the source's words or changes the template.
 
 That makes eleven scene templates, plus the intro and the credit. To add one, see [adding-a-template.md](adding-a-template.md).
+
+### Scene continuity
+
+The director can set `continuity` to `auto`, `clean` or `overlay`. Automatic carries an adjacent still behind a text explanation, with soft focus and a gentle camera push. Intros break the sequence. A video clip is never replayed as a still. High customization exposes **Slide background**. A screenshot close-up dims everything outside the measured focus area.

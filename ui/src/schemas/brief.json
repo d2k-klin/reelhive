@@ -642,6 +642,17 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -1077,6 +1088,17 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {
@@ -1528,6 +1550,17 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -1978,6 +2011,17 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -2424,6 +2468,17 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {
@@ -2872,6 +2927,17 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -3307,6 +3373,17 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {
@@ -3744,6 +3821,17 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -4176,6 +4264,17 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {
@@ -4637,6 +4736,17 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -5090,6 +5200,17 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {

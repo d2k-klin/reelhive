@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-12
+
+### Added
+- Cinematic continuity carries the previous image behind an explanation with soft focus and a gentle zoom.
+- Screenshot close-ups spotlight the selected region. Choose an automatic, clean or overlaid slide in the scene editor.
+
 ## [0.8.0] - 2026-12-12
 
 ### Added

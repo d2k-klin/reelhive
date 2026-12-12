@@ -422,11 +422,15 @@ class Service:
         scene = next((s for s in spec.scenes if s.index == index), None)
         if scene is None:
             raise ValueError(f"scene {index} does not exist (1-{len(spec.scenes)})")
+        previous = (
+            spec.scenes[index - 2].visual if index > 1 and not (spec.intro and spec.intro_at == index - 1) else None
+        )
         length = scene.duration or 4.0
         one = spec.model_copy(
             update={
                 "scenes": [scene.model_copy(update={"index": 1, "start": 0.0, "duration": length})],
                 "duration": length,
+                "preview_context": previous.file if previous and previous.media == "image" else None,
                 "credit": None,
                 "intro": None,
                 "intro_at": 0,

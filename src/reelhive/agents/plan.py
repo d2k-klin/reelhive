@@ -122,6 +122,9 @@ class PlannedScene(BaseModel):
     )
     narration: str | None = Field(None, description="Spoken text for this scene; set it only when asked to")
 
+    continuity: Literal["auto", "overlay", "clean"] = Field(
+        "auto", description="Overlay an explanation on the preceding image, or use a clean slide for a new subject"
+    )
     visual_request: VisualRequest = VisualRequest()
     layout: Literal["center", "split-left", "split-right"] = Field(
         "center",
@@ -156,7 +159,7 @@ class PlannedScene(BaseModel):
         return self
 
     def to_scene(self, index: int, narration: str) -> SceneT:
-        direction: dict[str, Any] = {"hold": self.hold}
+        direction: dict[str, Any] = {"hold": self.hold, "continuity": self.continuity}
         if self.template in VISUAL_TEMPLATES:
             direction["layout"] = self.layout
         if self.template == "photo":
@@ -180,7 +183,7 @@ def keep_direction(planned: PlannedScene, scene: SceneT, prior: SceneT | None) -
         scene.visual_request = prior.visual_request
     if "hold" not in planned.model_fields_set:
         scene.hold = prior.hold
-    for field in ("layout", "motion"):
+    for field in ("layout", "motion", "continuity"):
         if field not in planned.model_fields_set and hasattr(prior, field) and hasattr(scene, field):
             setattr(scene, field, getattr(prior, field))
 

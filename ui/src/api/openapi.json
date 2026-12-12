@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.8.0"
+    "version": "0.9.0"
   },
   "paths": {
     "/api/health": {
@@ -2243,6 +2243,17 @@
             "title": "Image Approved",
             "default": false
           },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -2597,6 +2608,17 @@
             "title": "Image Approved",
             "default": false
           },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -2892,6 +2914,17 @@
             "title": "Image Approved",
             "default": false
           },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -3132,6 +3165,17 @@
             "title": "Image Approved",
             "default": false
           },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -3303,6 +3347,17 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -3749,6 +3804,17 @@
             "title": "Image Approved",
             "default": false
           },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -3916,6 +3982,17 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -4198,6 +4275,17 @@
             "title": "Image Approved",
             "default": false
           },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -4449,6 +4537,17 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -4704,6 +4803,17 @@
             "title": "Version",
             "default": 2
           },
+          "preview_context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Context"
+          },
           "format": {
             "type": "string",
             "title": "Format",
@@ -4927,6 +5037,17 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -5166,6 +5287,17 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",

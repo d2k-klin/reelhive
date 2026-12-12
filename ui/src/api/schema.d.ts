@@ -967,6 +967,13 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1148,6 +1155,13 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1264,6 +1278,13 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1379,6 +1400,13 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1454,6 +1482,13 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -1679,6 +1714,13 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1763,6 +1805,13 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -1878,6 +1927,13 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -2020,6 +2076,13 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -2149,6 +2212,8 @@ export interface components {
              * @default 2
              */
             version: number;
+            /** Preview Context */
+            preview_context?: string | null;
             /**
              * Format
              * @default 16:9
@@ -2252,6 +2317,13 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -2368,6 +2440,13 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"

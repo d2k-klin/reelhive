@@ -49,6 +49,17 @@
           "title": "Image Approved",
           "type": "boolean"
         },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
+        },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
           "default": {
@@ -229,6 +240,17 @@
           "title": "Image Approved",
           "type": "boolean"
         },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
+        },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
           "default": {
@@ -397,6 +419,17 @@
           "default": false,
           "title": "Image Approved",
           "type": "boolean"
+        },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
         },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
@@ -611,6 +644,17 @@
           "title": "Image Approved",
           "type": "boolean"
         },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
+        },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
           "default": {
@@ -765,6 +809,17 @@
           "default": false,
           "title": "Image Approved",
           "type": "boolean"
+        },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
         },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
@@ -993,6 +1048,17 @@
           "title": "Image Approved",
           "type": "boolean"
         },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
+        },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
           "default": {
@@ -1173,6 +1239,17 @@
           "title": "Image Approved",
           "type": "boolean"
         },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
+        },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
           "default": {
@@ -1339,6 +1416,17 @@
           "title": "Image Approved",
           "type": "boolean"
         },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
+        },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
           "default": {
@@ -1466,6 +1554,17 @@
           "default": false,
           "title": "Image Approved",
           "type": "boolean"
+        },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
         },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
@@ -1674,6 +1773,17 @@
           "title": "Image Approved",
           "type": "boolean"
         },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
+        },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
           "default": {
@@ -1848,6 +1958,17 @@
           "default": false,
           "title": "Image Approved",
           "type": "boolean"
+        },
+        "continuity": {
+          "default": "auto",
+          "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+          "enum": [
+            "auto",
+            "overlay",
+            "clean"
+          ],
+          "title": "Continuity",
+          "type": "string"
         },
         "visual_request": {
           "$ref": "#/$defs/VisualRequest",
@@ -2267,6 +2388,18 @@
       "default": 2,
       "title": "Version",
       "type": "integer"
+    },
+    "preview_context": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Preview Context"
     },
     "format": {
       "default": "16:9",
