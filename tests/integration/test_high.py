@@ -133,3 +133,48 @@ def test_saving_scenes_keeps_the_intro_words_editable_but_not_its_address(config
     assert saved and saved.intro
     assert (saved.intro.title, saved.intro.url, saved.intro.duration) == ("CostHive Pro", "costhive.dev", 3.0)
     assert saved.intro_at == 0 and saved.scenes[0].start == pytest.approx(3.0, abs=1 / 30)  # the intro opens it
+
+
+def test_storyboard_keeps_assets_with_their_source_and_retimes_audio(config, brief):
+    brief.level = "high"
+    model = FakeModel(
+        {
+            "Script": make_script(brief),
+            "ScenePlan": make_plan(brief),
+            "MusicChoice": {"mood": "tech", "bpm": 110, "reason": "fits"},
+        }
+    )
+    service = Service(config, {"strong": model, "fast": model}, StubTTS(), stub_renderer)
+    path = service.run(brief).run_dir
+    service.approve(path)
+    ctx = service.load(path)
+    ctx.brief.visuals = Visuals(source="images", images=Images(dir=str(path)))
+    (path / "brief.yaml").write_text(yaml.safe_dump(ctx.brief.model_dump(mode="json")))
+    source = "visuals/scene_01_provided.png"
+    Image.new("RGB", (1920, 1080), "blue").save(path / source)
+    first, second = ctx.spec.scenes[:2]
+    first.visual_request = VisualRequest(kind="concept", image="sample.png")
+    first.visual = VisualAsset(source="provided", file=source)
+    first.image_approved = True
+    ctx.checkpoint()
+    board = ctx.spec
+    first.visual.file = "../unsafe.png"
+    first.audio = "../unsafe.wav"
+    new = HookScene(index=41, narration="New section", text=HookText(headline="Next"), duration_override=4)
+    new.visual = first.visual
+    board.scenes = [second, first, new, first.model_copy(deep=True)]
+    with pytest.raises(ValueError, match="consecutive"):
+        service.save_spec(path, board)
+    service.save_spec(path, board, storyboard=True)
+    saved = service.load(path)
+    scenes = saved.spec.scenes
+    assert [s.index for s in scenes] == [1, 2, 3, 4]
+    assert [saved.narrated[i][0] for i in range(1, 5)] == [s.narration for s in scenes]
+    assert scenes[1].image_approved and scenes[1].visual == scenes[3].visual
+    assert scenes[1].visual.file.startswith("visuals/board_")
+    assert scenes[1].audio == "audio/scene_02.wav"
+    assert scenes[2].visual is None and not scenes[2].image_approved
+    assert scenes[3].start == pytest.approx(scenes[2].start + 4)
+    saved.spec.scenes = scenes[1:2]
+    service.save_spec(path, saved.spec, storyboard=True)
+    assert list(service.load(path).narrated) == [1]

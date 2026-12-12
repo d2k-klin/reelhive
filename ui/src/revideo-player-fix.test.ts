@@ -14,6 +14,23 @@ describe('revideo-player React 19 shim', () => {
     expect(element.getAttribute('variables')).toBe('{"spec":{"duration":3}}');
     expect(element.variables).toEqual({spec: {duration: 3}});
   });
+  it('routes React playback strings through the element and retains its internal boolean state', () => {
+    class Playback extends HTMLElement {
+      static observedAttributes = ['playing'];
+      playing: string | boolean = 'false';
+      setProject() {return this.playing;}
+      attributeChangedCallback(_: string, old: string, value: string) {this.playing = value === 'true';}
+    }
+    customElements.define('playback-test-player', Playback);
+    patchRevideoPlayer(Playback);
+    const player = new Playback();
+    expect(player.setProject()).toBe(false);
+    player.playing = 'true';
+    expect(player.getAttribute('playing')).toBe('true');
+    expect(player.playing).toBe(true);
+    player.playing = 'false';
+    expect(player.playing).toBe(false);
+  });
   it('supports remount sizing, frame rate, quality and optional prop removal', () => {
     class Sized extends HTMLElement {}
     for (const name of ['width', 'height', 'fps', 'quality']) {

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
+### Added
+- Edit scenes in a visual storyboard with drag-and-drop ordering, keyboard-accessible move buttons, text insertion, duplication, deletion and draft undo/redo.
+- Zoom and scrub a proportional timeline and preview the full silent sequence. Scene saves keep approved media attached to its source and recalculate narration, captions and timing.
+
 ## [0.13.0] - 2026-12-12
 
 ### Added

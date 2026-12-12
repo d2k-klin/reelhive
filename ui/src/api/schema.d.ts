@@ -3617,7 +3617,9 @@ export interface operations {
     };
     edit_spec_api_runs__run_id__spec_put: {
         parameters: {
-            query?: never;
+            query?: {
+                storyboard?: boolean;
+            };
             header?: never;
             path: {
                 run_id: string;

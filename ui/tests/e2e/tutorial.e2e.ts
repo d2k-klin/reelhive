@@ -222,6 +222,7 @@ test('image approval must be saved and changing its request resets approval',asy
   await expect(render).toBeEnabled({timeout:15000});
   await page.getByLabel('Visual kind',{exact:true}).selectOption('product_ui');
   await expect(approval).not.toBeChecked();
+  await expect(approval).toBeDisabled();
   await expect(page.getByLabel('Image or route',{exact:true})).toHaveValue('');
   await page.getByLabel('Image or route',{exact:true}).fill('/dashboard');
   await page.getByLabel('Visual kind',{exact:true}).selectOption('concept');

@@ -117,7 +117,9 @@ High runs pause again at **Awaiting Scenes**. This is the main creative-control 
 
 ![High-control scene editor and live preview](ui-guide/04-scene-editor.png)
 
-The proportional timeline at the top shows every scene, its template, duration, and image-approval state. Select a scene to edit it.
+Select a storyboard card to edit it. Drag cards to reorder them or use **Move earlier** and **Move later**. **Add text** inserts a new scene after the selection. Enter its headline and narration. **Duplicate** copies a scene and its chosen visual. **Delete scene** leaves at least one scene. Storyboards support up to 40 scenes.
+
+Use **Preview full video** to watch the silent sequence with transitions, intro and credits. Zoom the timeline, select a numbered segment or scrub the playhead. Drag the handle at the end of the selected segment to pin its duration, or focus the handle and use the arrow keys. You can listen to saved narration in single-scene mode. The timeline estimates draft timing. **Save scenes** recalculates timing from the narration, resolves changed images and clears draft undo and redo history. Check image approvals before rendering.
 
 - **Template** changes the composition. Available layouts include hook, problem, feature card, stat, bullets, full image, screenshot pan, and CTA.
 - **Duration (s)** pins a scene to a specific length. Leave it empty to let ReelHive fit timing around the narration and target duration.
