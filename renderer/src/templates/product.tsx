@@ -7,7 +7,7 @@ import {device} from '../components/device';
 import type {Part} from '../measure';
 import type {SceneSpec} from '../spec';
 import {stack, text} from '../stage';
-import {type Builder, shotRoot, staggered} from './kit';
+import {accentBar, type Builder, shotRoot, staggered} from './kit';
 
 export const product: Builder<SceneSpec> = function* (stage, layer, scene) {
   if (!scene.visual) throw new Error(`scene ${scene.index}: image is missing`);
@@ -20,7 +20,8 @@ export const product: Builder<SceneSpec> = function* (stage, layer, scene) {
   const supporting = scene.text.subline || scene.text.body;
 
   const headline = text(stage, scene.text.headline, {size: type.headline, weight: 800, width: textWidth, align});
-  const copy: Layout[] = [headline];
+  const bar = side ? accentBar(stage) : null;
+  const copy: Layout[] = bar ? [bar, headline] : [headline];
   const parts: Part[] = [];
   let subline: Layout | undefined;
   if (supporting) {
@@ -28,8 +29,9 @@ export const product: Builder<SceneSpec> = function* (stage, layer, scene) {
     copy.push(subline);
   }
   copy.forEach(node => root.add(node));
-  stack(copy, [s * 0.025]);
-  const copyHeight = copy.reduce((sum, node) => sum + node.height(), 0) + (subline ? s * 0.025 : 0);
+  const lineGap = s * 0.025;
+  stack(copy, [lineGap, lineGap]);
+  const copyHeight = copy.reduce((sum, node) => sum + node.height(), 0) + (copy.length - 1) * lineGap;
 
   const maxWidth = side ? content.w * 0.58 : content.w * (portrait ? 1 : 0.8);
   const maxHeight = side ? content.h * 0.86 : content.h - copyHeight - s * 0.06;
@@ -43,7 +45,7 @@ export const product: Builder<SceneSpec> = function* (stage, layer, scene) {
     const [visualX, copyX] = layout === 'split-left' ? [deviceX, textX] : [-deviceX, -textX];
     shown.frame.x(visualX);
     copy.forEach(node => node.x(copyX));
-    parts.push(shown.part, {node: headline, role: 'headline'});
+    if (bar) bar.x(copyX - textWidth / 2 + bar.width() / 2);
   } else {
     // Device above, copy below, the pair centred in the content box.
     const gap = s * 0.05;
@@ -51,8 +53,10 @@ export const product: Builder<SceneSpec> = function* (stage, layer, scene) {
     shown.frame.y(-total / 2 + shown.frame.height() / 2);
     const offset = -total / 2 + shown.frame.height() + gap + copyHeight / 2;
     copy.forEach(node => node.y(node.y() + offset));
-    parts.push(shown.part, {node: headline, role: 'headline'});
   }
+  parts.push(shown.part);
+  if (bar) parts.push({node: bar, role: null});
+  parts.push({node: headline, role: 'headline'});
   if (subline) parts.push({node: subline, role: 'subline'});
   return {root, parts, device: shown, enter: staggered(stage, parts), hold: shown.hold};
 };

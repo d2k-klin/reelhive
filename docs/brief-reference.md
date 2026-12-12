@@ -39,7 +39,7 @@ Every video opens with a 3-second intro screen: the product name, a one-line tag
 | `platform` | `reels` \| `shorts` \| `tiktok` | none | Made for Instagram Reels, YouTube Shorts or TikTok. Brings its own defaults, each of which the brief can still set: `format: 9:16`, `pacing: punchy`, `captions: true`, `cold_open: true`. The video opens on a settled hook (the feed autoplays the first frame and shows it as the cover), the intro screen shortens to 1.5 s, the motion is quicker, and on 9:16 all text stays clear of the app's buttons and captions ([Limits](limits.md#on-screen-text)) |
 | `brand.colors` | up to 3 `#rrggbb` | none | Accent, background, text |
 | `brand.logo` | path | none | Copied into the run folder, shown in a corner |
-| `theme` | `default` \| `dark` \| `brand` | `default` | |
+| `theme` | `default` \| `dark` \| `brand` | `default` | [Match visuals](templates.md), keep a dark background, or customize brand colors. Explicit colors take priority. |
 | `music_mood` | `calm` \| `upbeat` \| `dramatic` \| `inspiring` \| `tech` | chosen by the music agent | |
 | `cta_url` | text, ≤60 | none | Shown small under the closing call to action, and on the intro screen when there is no `website` |
 | `intro` | `title` (≤40), `tagline` (≤80, optional) | written by the `scenes` agent | The intro screen's words, used exactly as written. Briefs that supply their own `scenes` get an intro only when this is set |

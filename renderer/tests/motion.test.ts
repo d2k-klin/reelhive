@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {glide, spring} from '../src/motion';
+import type {Layout} from '@revideo/2d';
+import {glide, reveal, spring} from '../src/motion';
 
 describe('motion curves', () => {
   it('start at 0 and land exactly at 1, so every shot keeps its frame-exact length', () => {
@@ -16,4 +17,16 @@ describe('motion curves', () => {
     expect(peak).toBeLessThan(1.12);
     expect(Math.max(...samples.map(glide))).toBeLessThanOrEqual(1);
   });
+});
+
+it('hides incoming text before the delayed entrance starts', () => {
+  let opacity = 1;
+  const part = {
+    opacity(value: number, seconds?: number) {
+      if (seconds == null) opacity = value;
+    },
+    y: () => 0,
+  } as unknown as Layout;
+  reveal([part], 0.6, 12);
+  expect(opacity).toBe(0);
 });

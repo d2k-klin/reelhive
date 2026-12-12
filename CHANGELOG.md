@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-12
+
+### Added
+- **Match visuals** picks one palette for the whole video from the logo, selected images, screenshots and
+  clip posters. Sampling runs locally. Brand colors take priority and **Dark** keeps a dark background.
+
+### Changed
+- Titles, descriptive slides, product shots, photo captions and closing screens share the same colors and
+  accent marks. Text shades adapt for readability on light and dark backgrounds.
+- Short facts without numbers use the headline style. Problem slides only show a subline when one is provided.
+
+### Fixed
+- Incoming text could flash over the previous headline before its entrance animation.
+- The studio now saves the displayed Brand swatches as soon as you select Brand. Switching to Match visuals
+  clears the color overrides.
+
 ## [0.7.2] - 2026-11-21
 
 ### Fixed

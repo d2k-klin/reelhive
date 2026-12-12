@@ -1,6 +1,7 @@
 import {useScene} from '@revideo/core';
+import {readable} from './contrast';
 
-export const theme = {
+const defaults = {
   background: '#0f1115',
   surface: '#1a1d24',
   text: '#f5f5f4',
@@ -10,9 +11,22 @@ export const theme = {
   font: '"Inter Variable", Inter, Helvetica Neue, Helvetica, Arial, sans-serif',
 };
 
-export type Theme = typeof theme & {logo?: string | null};
+export function resolveTheme(overrides: Partial<typeof defaults> & {logo?: string | null}) {
+  const base = {...defaults, ...overrides};
+  const backgrounds = [base.background, base.surface];
+  return {
+    ...base,
+    text: readable(base.text, ...backgrounds),
+    muted: readable(base.muted, ...backgrounds),
+    accentInk: readable(base.accent, ...backgrounds),
+    onAccent: readable(base.background, base.accent),
+  };
+}
+
+export const theme = resolveTheme({});
+export type Theme = typeof theme;
 
 export function currentTheme(): Theme {
   const spec = useScene().variables.get('spec', {theme: {}})() as {theme?: Partial<Theme>};
-  return {...theme, ...spec.theme};
+  return resolveTheme(spec.theme ?? {});
 }

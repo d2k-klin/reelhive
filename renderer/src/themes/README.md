@@ -8,7 +8,7 @@
 | --- | --- |
 | [`default.ts`](default.ts) | `theme` (background, surface, text, muted, accent, font) and `currentTheme()`, which merges the spec's theme over it. |
 
-The Python side builds the spec's theme in `visuals/resolver.py` (`theme_for`): `dark` darkens the background and surface, and brand colors map to accent, background and text, in that order.
+The Python resolver builds the initial theme, then `visuals/palette.py` uses the resolved media to pick one palette for all shots. Explicit brand colors take priority. [`contrast.ts`](contrast.ts) adjusts the ink used on backgrounds, surfaces and buttons for readability.
 
 ## Extending
 

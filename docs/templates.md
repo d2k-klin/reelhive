@@ -26,7 +26,9 @@ With `captions: true`, a caption band takes the bottom of the frame for the whol
 
 All shots share one motion language: elements arrive in reading order with a gentle spring, and the cut between two shots is chosen from what meets there (the device travels from one product shot to the next; the closing and the intro settle into place; everything else pushes through). Type comes from one scale (Inter, bundled with the renderer), so headlines, supporting text and labels keep the same hierarchy in every shot.
 
-Every template sizes itself from the frame, so the same spec renders at 16:9 (1920×1080), 9:16 (1080×1920) and 1:1 (1080×1080). Colors come from the theme: the default dark theme, `dark`, or `brand`, built from up to three brief colors (accent, background, text) plus an optional logo.
+Every template sizes itself from the frame, so the same spec renders at 16:9 (1920×1080), 9:16 (1080×1920) and 1:1 (1080×1080). The default theme matches the visuals selected for the video. ReelHive samples the logo, images and clip posters locally and saves one palette in `spec.json` for the whole edit. A colored logo sets the accent. Otherwise a color repeated across shots takes priority. Light shots tend to produce a light backdrop. With no visual references the original dark palette remains.
+
+Choose `dark` to keep a dark backdrop or supply `brand.colors` to set the accent, background and text in that order. Explicit colors take priority. Cards and secondary text inherit those colors. The renderer adjusts type shades for contrast while keeping the original accent on solid shapes. Source images and clips keep their own colors.
 
 Prices, quotes and ratings in `offer` and `review` must come from the sources: the brief or the product data research read on the website. The critic's `claims` check fails anything else, and the fixer copies the source's words or changes the template.
 

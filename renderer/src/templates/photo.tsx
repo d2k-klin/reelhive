@@ -14,7 +14,7 @@ import {type Builder, shotRoot} from './kit';
 export const TRAVEL = 1.12;
 
 export const photo: Builder<SceneSpec> = function* (stage, layer, scene) {
-  const {type, s, w, h, content} = stage;
+  const {type, s, w, h, content, theme} = stage;
   const root = shotRoot(layer);
   const image = new Img({src: scene.visual!.file, layout: false});
   yield image.toPromise();
@@ -43,24 +43,32 @@ export const photo: Builder<SceneSpec> = function* (stage, layer, scene) {
   const parts: Part[] = [];
   const nodes: Txt[] = [];
   if (scene.text.headline) {
-    const shade = new Rect({
-      layout: false, width: w, height: h * 0.5, y: h * 0.25 - content.cy,
-      fill: new Gradient({type: 'linear', from: [0, -h * 0.25], to: [0, h * 0.25], stops: [
-        {offset: 0, color: 'rgba(0,0,0,0)'}, {offset: 1, color: 'rgba(0,0,0,0.72)'},
-      ]}),
-    });
-    root.add(shade);
-    const headline = text(stage, scene.text.headline, {size: type.headline, weight: 800, width: stage.measure, color: '#ffffff'});
+    const headline = text(stage, scene.text.headline, {size: type.headline, weight: 800, width: stage.measure});
     nodes.push(headline);
     parts.push({node: headline, role: 'headline'});
     if (scene.text.subline) {
-      const subline = text(stage, scene.text.subline, {size: type.body, width: stage.measure * 0.85, color: '#ffffffd9'});
+      const subline = text(stage, scene.text.subline, {size: type.body, width: stage.measure * 0.85, color: theme.text});
       nodes.push(subline);
       parts.push({node: subline, role: 'subline'});
     }
     nodes.forEach(node => root.add(node));
     // Low in the frame, on the bottom of the content box (above the caption band and a platform's buttons).
     const height = nodes.reduce((sum, node) => sum + node.height(), 0) + (nodes.length - 1) * s * 0.02;
+    // Carry the backdrop up behind the actual text, including wrapped lines and raised platform captions.
+    const bottom = h / 2 - content.cy;
+    const solid = bottom - content.h / 2 + height + s * 0.02;
+    const fade = Math.min(s * 0.26, Math.max(0, h - solid));
+    const extent = solid + fade;
+    const shade = new Rect({
+      layout: false, width: w, height: extent, y: bottom - extent / 2,
+      fill: new Gradient({type: 'linear', from: [0, -extent / 2], to: [0, extent / 2], stops: [
+        {offset: 0, color: theme.background + '00'},
+        {offset: fade / extent, color: theme.background + 'ce'},
+        {offset: 1, color: theme.background + 'f5'},
+      ]}),
+    });
+    root.add(shade);
+    shade.moveBelow(nodes[0]);
     stack(nodes, [s * 0.02], content.h / 2 - height / 2);
   }
 

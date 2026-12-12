@@ -39,7 +39,7 @@ export const offer: Builder<SceneSpec> = function* (stage, layer, scene) {
   const {theme, type, measure, s} = stage;
   const root = shotRoot(layer);
   const headline = text(stage, scene.text.headline, {size: type.headline, weight: 700, width: measure});
-  const price = text(stage, scene.text.price, {size: type.display, weight: 800, color: theme.accent, width: measure});
+  const price = text(stage, scene.text.price, {size: type.display, weight: 800, color: theme.accentInk, width: measure});
   const row = new Layout({layout: true, direction: 'row', gap: s * 0.04, alignItems: 'center'});
   let was: Txt | null = null, strike: Rect | null = null, wrap: Layout | null = null;
   if (scene.text.was) {

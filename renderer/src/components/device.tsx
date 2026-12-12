@@ -54,7 +54,7 @@ export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeigh
   const frame = new Rect({
     width: frameWidth, height: frameHeight, radius, layout: false,
     fill: kind === 'phone' ? '#0b0c0f' : theme.surface,
-    shadowColor: 'rgba(0,0,0,0.45)', shadowBlur: s * 0.06, shadowOffsetY: s * 0.024,
+    shadowColor: 'rgba(0,0,0,0.22)', shadowBlur: s * 0.06, shadowOffsetY: s * 0.024,
   });
   const screen = new Rect({
     width: screenWidth, height: screenHeight, y: bar / 2, clip: true, fill: '#ffffff',
@@ -63,8 +63,8 @@ export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeigh
   frame.add(screen);
   if (kind === 'browser') {
     const y = -frameHeight / 2 + pad + bar / 2;
-    ['#ff5f57', '#febc2e', '#28c840'].forEach((fill, i) =>
-      frame.add(<Circle size={bar * 0.32} fill={fill} x={-frameWidth / 2 + pad + bar * (0.6 + i * 0.55)} y={y} />),
+    [1, 0.65, 0.35].forEach((opacity, i) =>
+      frame.add(<Circle size={bar * 0.32} fill={theme.accentInk} opacity={opacity} x={-frameWidth / 2 + pad + bar * (0.6 + i * 0.55)} y={y} />),
     );
     frame.add(<Rect width={screenWidth * 0.36} height={bar * 0.5} radius={999} fill={theme.background} opacity={0.6} y={y} />);
   }

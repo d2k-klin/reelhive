@@ -22,15 +22,16 @@ export function* exactly(seconds: number, task: ThreadGenerator): ThreadGenerato
 }
 
 /** Elements arrive in reading order: each rises a little and fades in, staggered so the last lands on time. */
-export function* reveal(parts: Layout[], seconds: number, rise: number): ThreadGenerator {
-  if (!parts.length) return yield* waitFor(seconds);
+// Hide parts when the entrance is scheduled. A generator body would only hide them after the cut's delay.
+export function reveal(parts: Layout[], seconds: number, rise: number): ThreadGenerator {
+  if (!parts.length) return waitFor(seconds);
   const each = Math.min(0.55, seconds * 0.7);
   const step = parts.length > 1 ? (seconds - each) / (parts.length - 1) : 0;
   for (const part of parts) {
     part.opacity(0);
     part.y(part.y() + rise);
   }
-  yield* exactly(
+  return exactly(
     seconds,
     all(
       ...parts.map((part, i) =>
