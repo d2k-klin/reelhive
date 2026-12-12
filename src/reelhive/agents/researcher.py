@@ -72,6 +72,8 @@ class ResearchNode(AgentNode):
             ctx.events.emit("node.task", node=self.name, task=f"Reading {site.url}")
             try:
                 pages = await asyncio.to_thread(discover, site, ctx.brief.format, True)
+                if ctx.brief.website_style and pages and pages[0].get("site_style"):
+                    ctx.path("site-style.json").write_text(json.dumps(pages[0]["site_style"]))
                 ctx.site_pages += [p for p in pages if p.get("text")]
                 await self._products(ctx, pages)
             except Exception as error:  # an unreachable site must not stop the video

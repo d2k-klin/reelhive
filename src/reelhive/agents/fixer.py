@@ -12,8 +12,9 @@ from reelhive.agents.plan import (
     research_block,
     scene_plan_model,
 )
+from reelhive.agents.visual_repairs import apply_repairs
 from reelhive.core.context import RunContext
-from reelhive.nodes.base import AgentNode
+from reelhive.nodes.base import AgentNode, _no_usage
 from reelhive.nodes.timing_node import (
     LEAD,
     available_seconds,
@@ -45,6 +46,14 @@ class FixerNode(AgentNode):
 
     async def execute(self, ctx: RunContext) -> Usage:
         assert ctx.spec
+        if ctx.review_passed is False and ctx.visual_repairs:
+            changes = apply_repairs(ctx.spec, ctx.visual_repairs)
+            ctx.visual_repairs.clear()
+            if changes:
+                ctx.completed.discard("recheck")
+                ctx.events.emit("fix.diff", node=self.name, changes=changes, visual=True)
+                ctx.events.emit("node.task", node=self.name, task=f"Applied {len(changes)} visual corrections")
+                return _no_usage()
         # A scene keeps its current narration unless the fixer rewrites it, so that is its reading budget's base.
         current = [len(s.narration.split()) for s in ctx.spec.scenes]
         self.output = scene_plan_model(current, voice_wpm(ctx.spec, ctx.narrated) / 60, max_beat_words(ctx.brief))

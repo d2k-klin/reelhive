@@ -1,0 +1,28 @@
+.storyboard {min-width:0; margin:18px 0 24px; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--bg)}
+.board-tools {display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px}
+.board-tools strong:first-child {margin-right:auto; font-size:16px}
+.board-tools button {background:var(--surface); color:var(--ink); padding:7px 10px; font-size:13px; border:1px solid var(--line); gap:5px}
+.board-tools button svg {width:15px; height:15px}
+.board-tools label {display:flex; gap:8px; align-items:center; margin:0 auto}
+.board-tools input[type=range] {width:84px}
+.storyboard input[type=range] {accent-color:var(--ink); height:20px; margin:0; padding:0; cursor:pointer}
+.storyboard .timeline {gap:10px; margin:12px 0; padding:4px 3px 10px}
+.storyboard .timeline button {cursor:grab; flex:0 0 156px; padding:6px 6px 12px; font-size:12px; gap:5px; border-radius:12px}
+.storyboard .timeline button.active {border-color:var(--ink)}
+.board-thumb {overflow:hidden; width:100%; aspect-ratio:16/9; border-radius:7px; display:grid; place-items:center; white-space:normal}
+.board-thumb img,.board-thumb video {width:100%; height:100%; object-fit:contain; pointer-events:none; min-height:0}
+.board-thumb b {display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; padding:0 8px; line-height:1.2}
+.storyboard .timeline small {color:var(--ink)}
+.storyboard .timeline i {display:grid; place-items:center; right:10px; top:10px}
+.board-scroll {overflow-x:auto; margin:12px 0 6px}
+.board-track {position:relative; height:34px; background:var(--line); border-radius:7px; overflow:hidden}
+.board-track button,.board-track span {position:absolute; height:100%; min-width:0; display:block; line-height:34px; border:0; border-right:2px solid var(--bg); background:var(--surface); color:var(--ink); text-align:center; padding:0; font-size:12px; border-radius:0; overflow:hidden}
+.board-track span {background:var(--line)}
+.board-track button:focus-visible {outline-offset:-3px}
+.board-track button[aria-pressed=true],.board-tools button[aria-pressed=true] {background:var(--lime); color:var(--lime-ink)}
+.board-scroll input {display:block; width:100%}
+.storyboard>small {font-size:12px}
+.storyboard .timeline button {grid-template-columns:minmax(0,1fr)}
+.board-track .board-trim {position:absolute; top:3px; bottom:3px; width:12px; transform:translateX(-100%); background:var(--lime-ink); border:1px solid var(--lime); border-radius:4px; cursor:ew-resize; touch-action:none}
+.board-trim::before {content:""; display:block; width:2px; margin:6px auto; height:14px; background:var(--lime); border-radius:2px}
+.board-trim:focus-visible {outline:2px solid var(--ink); outline-offset:1px}

@@ -88,5 +88,5 @@ export const bullets: Builder<SceneSpec> = function* (stage, layer, scene) {
   stack([headline, ...rows], [s * 0.05, ...rows.map(() => s * 0.024)]);
   rows.forEach(row => row.x(-width / 2 + row.width() / 2));
   const parts: Part[] = [{node: headline, role: 'headline'}, ...labels.map((label, i) => ({node: label, role: 'item' as const, mover: rows[i]}))];
-  return {root, parts, enter: (seconds, except) => reveal([headline, ...rows].filter(n => n !== except), seconds, s * 0.03), hold: waitFor};
+  return {root, parts, enter: (seconds, except) => reveal([headline, ...rows].filter(n => n !== except), seconds, s * theme.direction.rise), hold: waitFor};
 };

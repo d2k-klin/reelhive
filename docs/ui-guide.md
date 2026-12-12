@@ -117,7 +117,9 @@ High runs pause again at **Awaiting Scenes**. This is the main creative-control 
 
 ![High-control scene editor and live preview](ui-guide/04-scene-editor.png)
 
-The proportional timeline at the top shows every scene, its template, duration, and image-approval state. Select a scene to edit it.
+Select a storyboard card to edit it. Drag cards to reorder them or use **Move earlier** and **Move later**. **Add text** inserts a new scene after the selection. Enter its headline and narration. **Duplicate** copies a scene and its chosen visual. **Delete scene** leaves at least one scene. Storyboards support up to 40 scenes.
+
+Use **Preview full video** to watch the silent sequence with transitions, intro and credits. Zoom the timeline, select a numbered segment or scrub the playhead. Drag the handle at the end of the selected segment to pin its duration, or focus the handle and use the arrow keys. You can listen to saved narration in single-scene mode. The timeline estimates draft timing. **Save scenes** recalculates timing from the narration, resolves changed images and clears draft undo and redo history. Check image approvals before rendering.
 
 - **Template** changes the composition. Available layouts include hook, problem, feature card, stat, bullets, full image, screenshot pan, and CTA.
 - **Duration (s)** pins a scene to a specific length. Leave it empty to let ReelHive fit timing around the narration and target duration.
@@ -252,3 +254,7 @@ uv run reelhive ui
 **The finished video differs from the preview.** Confirm that the scene was saved before approval. The preview shows the selected scene; the final render also includes transitions, the full timeline, mixed music, narration, and the ReelHive credit.
 
 For field-level brief details, see the [Brief reference](brief-reference.md). For source resolution, login state, masking, and image-generation rules, see [Visuals](visuals.md).
+
+### Visual review history
+
+**Let AI review the finished frames** sends one settled still per shot to the configured vision provider when enabled. The reviewer compares adjacent shots and can request a layout change, a calmer background, larger supporting text or removal of an automatic pointer. These targeted edits keep the script, narration, imagery and approvals intact. The result is rendered and reviewed again. Other issues use the regular planning repair path. After two failed repair rounds the studio stops for inspection. Expand **Visual review history** under Quality checks for scores, reasons and applied edits.

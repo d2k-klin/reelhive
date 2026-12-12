@@ -268,8 +268,8 @@ def create_app(
         return {"status": "restored"}
 
     @app.put("/api/runs/{run_id}/spec", status_code=202)
-    def edit_spec(run_id: str, spec: SceneSpec):
-        ws.edit_spec(run_id, spec)
+    def edit_spec(run_id: str, spec: SceneSpec, storyboard: bool = False):
+        ws.edit_spec(run_id, spec, storyboard=storyboard)
         return {"status": "queued"}
 
     @app.post("/api/runs/{run_id}/scenes/{index}/regenerate", status_code=202)

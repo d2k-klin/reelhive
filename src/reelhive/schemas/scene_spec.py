@@ -85,6 +85,11 @@ class VisualRequest(BaseModel):
     prompt: str | None = Field(None, description="Concept illustration only; never product UI")
 
 
+class Pointer(BaseModel):
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+
+
 class Focus(BaseModel):
     """A part of the image to close in on, as fractions of the image's width and height."""
 
@@ -120,7 +125,14 @@ class VisualAsset(BaseModel):
         return self
 
 
+Direction = Literal["classic", "minimal", "cinematic", "saas_launch", "documentary"]
+
+
 class Theme(BaseModel):
+    directing_style: Direction = "classic"
+    typography: Literal["sans", "serif", "mono"] = "sans"
+    heading_weight: int = Field(800, ge=600, le=850)
+    rounding: float | None = Field(None, ge=0, le=0.5)
     background: str = "#0f1115"
     surface: str = "#1a1d24"
     text: str = "#f5f5f4"
@@ -180,6 +192,14 @@ class _SceneBase(BaseModel):
     duration_override: float | None = Field(None, ge=0.5, le=180)
     voice_override: Voice | None = None
     image_approved: bool = False
+    larger_detail: bool = False
+    walkthrough: Literal["auto", "off", "point", "click", "scroll"] = Field(
+        "auto", description="On product stills, point at a region, simulate a click, or scroll a tall page"
+    )
+    pointer: Pointer | None = None
+    continuity: Literal["auto", "overlay", "clean"] = Field(
+        "auto", description="Overlay an explanation on the preceding image, or use a clean slide for a new subject"
+    )
     visual_request: VisualRequest = VisualRequest()
     visual: VisualAsset | None = None
     audio: str | None = Field(None, description="Narration WAV, relative to the run folder")
@@ -336,6 +356,7 @@ class SoundCue(BaseModel):
 
 class SceneSpec(BaseModel):
     version: int = 2
+    preview_context: str | None = None
     format: str = "16:9"
     width: int = 1920
     height: int = 1080

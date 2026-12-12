@@ -10,6 +10,7 @@
 //   push    anything else: the old shot drifts out, the new one comes in from the same direction
 import {makeScene2D, Img, Node, type View2D} from '@revideo/2d';
 import {all, delay, easeOutCubic, useScene, useThread, type ThreadGenerator, waitFor} from '@revideo/core';
+import {contextFile, carryImage} from '../components/continuity';
 import {backdrop} from '../components/backdrop';
 import {captionBand, captionTrack} from '../components/captions';
 import {type Moment, report} from '../measure';
@@ -57,16 +58,26 @@ function* transition(stage: Stage, prev: Shot | null, next: Shot, seconds: numbe
   next.root.opacity(1);
   if (!prev) return;
   const motions: ThreadGenerator[] = [];
-  if (next.fullBleed) {
+  if (next.context || prev.context) {
+    // Move through the device into the explanation, then pull back to the next product view.
+    if (prev.device) {
+      motions.push(prev.device.frame.position([0, 0], seconds, glide), prev.device.frame.scale(1.22, seconds, glide));
+    }
+    motions.push(prev.root.opacity(0, seconds, easeOutCubic));
+    if (next.fullBleed) {
+      next.root.opacity(0);
+      motions.push(next.root.opacity(1, seconds, glide));
+    }
+  } else if (next.fullBleed) {
     // dissolve: a photo fades in over whatever was there; a pushed photo would show its edge.
     next.root.opacity(0);
     motions.push(next.root.opacity(1, seconds, easeOutCubic));
   } else if (prev.fullBleed) {
     // Out of a photo: it fades away under the next shot, which arrives as it always would.
     motions.push(prev.root.opacity(0, seconds, easeOutCubic));
-    if (!settle) {
+    if (!settle && stage.theme.direction.push > 0) {
       const axis = stage.portrait ? 'y' : 'x';
-      next.root[axis](stage.s * 0.08);
+      next.root[axis](stage.s * stage.theme.direction.push);
       motions.push(next.root[axis](0, seconds, spring));
     }
   } else if (prev.device && next.device) {
@@ -81,14 +92,16 @@ function* transition(stage: Stage, prev: Shot | null, next: Shot, seconds: numbe
       a.position(target, seconds, glide), a.scale(1 / ratio, seconds, glide), a.opacity(0, seconds, easeInCubic),
       ...prev.parts.filter(p => p.node !== a).map(p => (p.mover ?? p.node).opacity(0, seconds * CLEAR, easeOutCubic)),
     );
-  } else if (settle) {
+  } else if (stage.theme.direction.push === 0) {
+    motions.push(prev.root.opacity(0, seconds * CLEAR, glide));
+  } else if (settle || stage.theme.directing_style === 'cinematic') {
     next.root.scale(0.96);
     motions.push(
       prev.root.scale(1.04, seconds, easeInCubic), prev.root.opacity(0, seconds * CLEAR, easeOutCubic),
       next.root.scale(1, seconds, spring),
     );
   } else {
-    const distance = stage.s * 0.08;
+    const distance = stage.s * stage.theme.direction.push;
     const axis = stage.portrait ? 'y' : 'x';
     next.root[axis](distance);
     motions.push(
@@ -125,18 +138,24 @@ export default makeScene2D('from-spec', function* (view: View2D) {
   let prev: Shot | null = null;
   for (const [position, item] of items.entries()) {
     const duration = item.kind === 'intro' ? checkIntro(item.intro).duration : checkScene(item.scene).duration;
+    const shotStage = item.kind === 'scene' && item.scene.larger_detail
+      ? {...stage, type: {...stage.type, body: stage.type.body * 1.16}} : stage;
     const shot: Shot = item.kind === 'intro'
       ? yield* introShot(stage, shots, item.intro)
-      : yield* TEMPLATES[item.scene.visual && item.scene.template !== 'photo' ? 'image-full' : item.scene.template](stage, shots, item.scene);
+      : yield* TEMPLATES[item.scene.visual && item.scene.template !== 'photo' ? 'image-full' : item.scene.template](shotStage, shots, item.scene);
+    const previous = items[position - 1];
+    const context = item.kind === 'scene' && contextFile(item.scene,
+      previous?.kind === 'scene' ? previous.scene.visual : null, position === 0 ? spec.preview_context : null);
+    if (context) yield* carryImage(stage, shot, context, duration);
     // The first shot may open already settled (motion.open = 0): a feed autoplays that frame and shows it as the cover.
     const enter = Math.min(!prev && motion.open != null ? motion.open : motion.enter, duration * 0.5);
     const cut = Math.min(motion.transition, enter);
     const carried = !!(prev?.device && shot.device);
-    const settle = item.kind === 'intro' || position === items.length - 1;
+    const settle = stage.theme.directing_style === 'cinematic' || item.kind === 'intro' || position === items.length - 1;
     const lead = prev ? cut * CLEAR * 0.8 : 0;
     const startsAt = useThread().time();
     const moments: Moment[] = [
-      {kind: 'cut', at: startsAt, detail: !prev ? 'open' : shot.fullBleed ? 'dissolve' : carried ? 'carry' : settle ? 'settle' : 'push'},
+      {kind: 'cut', at: startsAt, detail: !prev ? 'open' : shot.context || prev.context ? 'dissolve' : shot.fullBleed ? 'dissolve' : carried ? 'carry' : theme.direction.push === 0 ? 'dissolve' : settle ? 'settle' : 'push'},
     ];
     yield* all(
       transition(stage, prev, shot, cut, settle),

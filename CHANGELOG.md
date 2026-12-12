@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
+### Added
+- Edit scenes in a visual storyboard with drag-and-drop ordering, keyboard-accessible move buttons, text insertion, duplication, deletion and draft undo/redo.
+- Zoom and scrub a proportional timeline and preview the full silent sequence. Scene saves keep approved media attached to its source and recalculate narration, captions and timing.
+
+## [0.13.0] - 2026-12-12
+
+### Added
+- Choose Minimal, Cinematic, SaaS Launch or Documentary in Style & brand. Each preset directs camera movement, transitions, typography and accents while preserving brand colors. Classic remains the default.
+
+## [0.12.0] - 2026-12-12
+
+### Added
+- The opt-in AI frame review compares neighboring shots and can correct individual layouts, backgrounds, supporting type and pointer distractions before rendering again.
+- Visual review history shows scores and the reason for each targeted correction. Targeted edits preserve narration and approved imagery.
+
+## [0.11.0] - 2026-12-12
+
+### Added
+- Demonstrate a workflow on still images with an animated pointer, click pulse and scrolling. Place targets on a capture in the studio or use measured page controls. Clicks never reach the live site.
+
+## [0.10.0] - 2026-12-12
+
+### Added
+- Match website colors, heading weight, type style and button shape during website discovery. Choose whether to use the site's styling in the studio.
+- Bundled Source Serif 4 and Roboto Mono join Inter for local, consistent playback and export.
+
+## [0.9.0] - 2026-12-12
+
+### Added
+- Cinematic continuity carries the previous image behind an explanation with soft focus and a gentle zoom.
+- Screenshot close-ups spotlight the selected region. Choose an automatic, clean or overlaid slide in the scene editor.
+
 ## [0.8.0] - 2026-12-12
 
 ### Added

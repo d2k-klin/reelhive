@@ -44,6 +44,8 @@ def seed(parent: Path, child: Path) -> None:
     (child / CUT_FILE).write_text(
         json.dumps({"run": parent.name, "beats": [b.model_dump(mode="json") for b in beats]}, indent=2)
     )
+    if (parent / "site-style.json").is_file():
+        shutil.copyfile(parent / "site-style.json", child / "site-style.json")
     if (parent / "research.json").exists():
         shutil.copyfile(parent / "research.json", child / "research.json")
     for saved in ("product", "repo"):

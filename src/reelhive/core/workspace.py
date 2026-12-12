@@ -287,13 +287,15 @@ class Workspace:
             before_submit=lambda: self._write_status(path, "regenerating"),
         )
 
-    def edit_spec(self, run_id: str, spec: SceneSpec) -> None:
+    def edit_spec(self, run_id: str, spec: SceneSpec, *, storyboard: bool = False) -> None:
+        if storyboard:
+            Service.validate_board(spec)
         path = self.path(run_id)
         Service.require_status(path, {"awaiting_scenes", "stopped", "done"})
 
         def edit():
             self._write_status(path, "awaiting_scenes")
-            self.service(run_id).save_spec(path, spec)
+            self.service(run_id).save_spec(path, spec, storyboard=storyboard)
 
         self.submit(run_id, edit)
 

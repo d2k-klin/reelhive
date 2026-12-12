@@ -35,7 +35,7 @@ export const product: Builder<SceneSpec> = function* (stage, layer, scene) {
 
   const maxWidth = side ? content.w * 0.58 : content.w * (portrait ? 1 : 0.8);
   const maxHeight = side ? content.h * 0.86 : content.h - copyHeight - s * 0.06;
-  const shown = yield* device(stage, scene.visual, maxWidth, maxHeight);
+  const shown = yield* device(stage, scene.visual, maxWidth, maxHeight, scene);
   root.add(shown.frame);
 
   if (side) {

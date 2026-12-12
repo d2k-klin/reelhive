@@ -877,6 +877,17 @@ export interface components {
              */
             platform?: ("reels" | "shorts" | "tiktok") | null;
             /**
+             * Directing Style
+             * @default classic
+             * @enum {string}
+             */
+            directing_style: "classic" | "minimal" | "cinematic" | "saas_launch" | "documentary";
+            /**
+             * Website Style
+             * @default true
+             */
+            website_style: boolean;
+            /**
              * @default {
              *       "colors": []
              *     }
@@ -966,6 +977,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -1148,6 +1179,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1264,6 +1315,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1379,6 +1450,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1454,6 +1545,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -1679,6 +1790,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1764,6 +1895,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1820,6 +1971,13 @@ export interface components {
             headline: string;
             /** Subline */
             subline?: string | null;
+        };
+        /** Pointer */
+        Pointer: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /**
          * PostCopy
@@ -1878,6 +2036,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -2020,6 +2198,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -2149,6 +2347,8 @@ export interface components {
              * @default 2
              */
             version: number;
+            /** Preview Context */
+            preview_context?: string | null;
             /**
              * Format
              * @default 16:9
@@ -2176,6 +2376,9 @@ export interface components {
             duration: number;
             /**
              * @default {
+             *       "directing_style": "classic",
+             *       "typography": "sans",
+             *       "heading_weight": 800,
              *       "background": "#0f1115",
              *       "surface": "#1a1d24",
              *       "text": "#f5f5f4",
@@ -2252,6 +2455,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -2369,6 +2592,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -2417,6 +2660,25 @@ export interface components {
         };
         /** Theme */
         Theme: {
+            /**
+             * Directing Style
+             * @default classic
+             * @enum {string}
+             */
+            directing_style: "classic" | "minimal" | "cinematic" | "saas_launch" | "documentary";
+            /**
+             * Typography
+             * @default sans
+             * @enum {string}
+             */
+            typography: "sans" | "serif" | "mono";
+            /**
+             * Heading Weight
+             * @default 800
+             */
+            heading_weight: number;
+            /** Rounding */
+            rounding?: number | null;
             /**
              * Background
              * @default #0f1115
@@ -3355,7 +3617,9 @@ export interface operations {
     };
     edit_spec_api_runs__run_id__spec_put: {
         parameters: {
-            query?: never;
+            query?: {
+                storyboard?: boolean;
+            };
             header?: never;
             path: {
                 run_id: string;

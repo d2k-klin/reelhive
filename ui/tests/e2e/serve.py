@@ -74,6 +74,7 @@ with tempfile.TemporaryDirectory() as runs:
         seed.approve(high.run_dir)  # paused at the scenes
         workspace.close()
         for name, source, status in [
+            ("tutorial-board", high.run_dir, "awaiting_scenes"),
             ("tutorial-scenes", high.run_dir, "awaiting_scenes"),
             ("tutorial-images", high.run_dir, "awaiting_scenes"),
             ("tutorial-low-images", high.run_dir, "stopped"),
