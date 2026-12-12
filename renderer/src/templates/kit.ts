@@ -32,7 +32,7 @@ export interface Shot {
 /** The default entrance: parts rise into place in reading order. */
 export function staggered(stage: Stage, parts: Part[]) {
   return (seconds: number, except?: Layout) =>
-    reveal(parts.map(p => p.mover ?? p.node).filter(node => node !== except), seconds, stage.s * 0.03);
+    reveal(parts.map(p => p.mover ?? p.node).filter(node => node !== except), seconds, stage.s * stage.theme.direction.rise);
 }
 
 /** A shot root added to the stage, invisible until its transition starts. */
@@ -44,5 +44,6 @@ export function shotRoot(layer: Node): Node {
 
 /** The short accent bar that marks a statement. */
 export function accentBar(stage: Stage, color = stage.theme.accent): Rect {
-  return new Rect({layout: true, width: stage.s * 0.11, height: stage.s * 0.01, radius: stage.s * 0.005, fill: color});
+  const {bar, thickness} = stage.theme.direction;
+  return new Rect({layout: true, width: stage.s * bar, height: stage.s * thickness, radius: stage.s * thickness / 2, fill: color});
 }

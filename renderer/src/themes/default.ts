@@ -1,4 +1,5 @@
 import {useScene} from '@revideo/core';
+import {directions, type Direction} from './direction';
 import {readable} from './contrast';
 
 const families = {
@@ -8,6 +9,7 @@ const families = {
 };
 
 const defaults = {
+  directing_style: 'classic' as Direction,
   typography: 'sans' as keyof typeof families,
   heading_weight: 800,
   rounding: null as number | null,
@@ -25,6 +27,7 @@ export function resolveTheme(overrides: Partial<typeof defaults> & {logo?: strin
   const backgrounds = [base.background, base.surface];
   return {
     ...base,
+    direction: directions[base.directing_style] ?? directions.classic,
     font: families[base.typography] ?? families.sans,
     text: readable(base.text, ...backgrounds),
     muted: readable(base.muted, ...backgrounds),

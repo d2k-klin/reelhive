@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.12.0"
+    "version": "0.13.0"
   },
   "paths": {
     "/api/health": {
@@ -2000,6 +2000,18 @@
             ],
             "title": "Platform",
             "description": "Made for Instagram Reels, YouTube Shorts or TikTok: a vertical, punchy, captioned cut that opens on its hook and keeps text clear of the app's buttons"
+          },
+          "directing_style": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "minimal",
+              "cinematic",
+              "saas_launch",
+              "documentary"
+            ],
+            "title": "Directing Style",
+            "default": "classic"
           },
           "website_style": {
             "type": "boolean",
@@ -5121,6 +5133,7 @@
           "theme": {
             "$ref": "#/components/schemas/Theme",
             "default": {
+              "directing_style": "classic",
               "typography": "sans",
               "heading_weight": 800,
               "background": "#0f1115",
@@ -5736,6 +5749,18 @@
       },
       "Theme": {
         "properties": {
+          "directing_style": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "minimal",
+              "cinematic",
+              "saas_launch",
+              "documentary"
+            ],
+            "title": "Directing Style",
+            "default": "classic"
+          },
           "typography": {
             "type": "string",
             "enum": [

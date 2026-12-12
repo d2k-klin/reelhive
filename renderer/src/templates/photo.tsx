@@ -10,11 +10,9 @@ import type {SceneSpec} from '../spec';
 import {stack, text} from '../stage';
 import {type Builder, shotRoot} from './kit';
 
-/** How far the camera travels: the photo grows (or shrinks) by this much, or pans with this much to spare. */
-export const TRAVEL = 1.12;
-
 export const photo: Builder<SceneSpec> = function* (stage, layer, scene) {
   const {type, s, w, h, content, theme} = stage;
+  const zoom = theme.direction.travel;
   const root = shotRoot(layer);
   const image = new Img({src: scene.visual!.file, layout: false});
   yield image.toPromise();
@@ -29,14 +27,14 @@ export const photo: Builder<SceneSpec> = function* (stage, layer, scene) {
   const progress = createSignal(0);
   const eased = () => glide(progress());
   if (motion === 'push_in' || motion === 'pull_out') {
-    const [from, to] = motion === 'push_in' ? [1, TRAVEL] : [TRAVEL, 1];
+    const [from, to] = motion === 'push_in' ? [1, zoom] : [zoom, 1];
     image.scale(() => from + (to - from) * eased());
   } else {
-    // The photo is enlarged by TRAVEL so it can slide without showing an edge; pan_left looks further left as it goes.
+    // The photo is enlarged by zoom so it can slide without showing an edge; pan_left looks further left as it goes.
     // ponytail: a gentle 8% of the frame each way, even when a wide photo in a tall frame has far more to spare.
-    const travel = Math.min(((image.width() * TRAVEL - w) / 2) * 0.9, w * 0.08);
+    const travel = Math.min(((image.width() * zoom - w) / 2) * 0.9, w * 0.08);
     const [from, to] = motion === 'pan_left' ? [-travel, travel] : [travel, -travel];
-    image.scale(TRAVEL);
+    image.scale(zoom);
     image.x(() => from + (to - from) * eased());
   }
 
@@ -79,7 +77,7 @@ export const photo: Builder<SceneSpec> = function* (stage, layer, scene) {
   return {
     root, parts, fullBleed: true,
     // Pixels of the photo drawn per source pixel at the closest framing (the review's sharpness gate).
-    zoom: cover * TRAVEL,
+    zoom: cover * zoom,
     enter: seconds => {
       elapsed = seconds;
       return all(move(seconds, Math.min(1, seconds / total)), reveal(nodes, seconds, s * 0.02));

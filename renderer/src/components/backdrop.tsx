@@ -2,7 +2,7 @@
 // A quiet background with depth: a diagonal gradient between the theme's background and surface, and two soft
 // accent glows that drift very slowly for the whole video. It stays behind every shot and never competes.
 import {Circle, Gradient, Rect, type Node} from '@revideo/2d';
-import {all, chain, easeInOutSine, loop, type ThreadGenerator} from '@revideo/core';
+import {all, chain, easeInOutSine, loop, waitFor, type ThreadGenerator} from '@revideo/core';
 import type {Stage} from '../stage';
 
 function glow(stage: Stage, size: number, alpha: string, x: number, y: number): Circle {
@@ -24,7 +24,8 @@ export function backdrop(stage: Stage, layer: Node): ThreadGenerator {
       stops: [{offset: 0, color: theme.background}, {offset: 1, color: theme.surface}],
     })} />,
   );
-  const a = glow(stage, s * 1.1, '24', -w * 0.32, -h * 0.28);
+  if (theme.direction.glow === '00') return waitFor(0);
+  const a = glow(stage, s * 1.1, theme.direction.glow, -w * 0.32, -h * 0.28);
   const b = glow(stage, s * 0.9, '14', w * 0.34, h * 0.3);
   layer.add(a);
   layer.add(b);

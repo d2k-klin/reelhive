@@ -877,6 +877,12 @@ export interface components {
              */
             platform?: ("reels" | "shorts" | "tiktok") | null;
             /**
+             * Directing Style
+             * @default classic
+             * @enum {string}
+             */
+            directing_style: "classic" | "minimal" | "cinematic" | "saas_launch" | "documentary";
+            /**
              * Website Style
              * @default true
              */
@@ -2370,6 +2376,7 @@ export interface components {
             duration: number;
             /**
              * @default {
+             *       "directing_style": "classic",
              *       "typography": "sans",
              *       "heading_weight": 800,
              *       "background": "#0f1115",
@@ -2653,6 +2660,12 @@ export interface components {
         };
         /** Theme */
         Theme: {
+            /**
+             * Directing Style
+             * @default classic
+             * @enum {string}
+             */
+            directing_style: "classic" | "minimal" | "cinematic" | "saas_launch" | "documentary";
             /**
              * Typography
              * @default sans

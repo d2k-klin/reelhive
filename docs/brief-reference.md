@@ -84,3 +84,15 @@ visuals:
 ### Website styling
 
 `website_style` defaults to true. During the existing website visit ReelHive measures heading weight and font category, button radius, accent, page background and heading color. The result travels with new cuts in `site-style.json`. Brand colors take priority. The renderer uses bundled Inter, Source Serif 4 or Roboto Mono, without copying proprietary web fonts. Disable **Match website typography and styling** in Style & brand to keep the media palette and standard type.
+
+### Directing styles
+
+Choose a directing style in **Style & brand**, or set `directing_style` in the brief. Brand colors and measured website typography keep priority. Fast social cuts cap entrance times and still open on a settled frame.
+
+| Style | Direction |
+| --- | --- |
+| `classic` | Original balanced transitions and camera movement |
+| `minimal` | Clean gradient, short fades, fine marks, restrained movement |
+| `cinematic` | Longer transitions, deeper camera moves and wider accent rules |
+| `saas_launch` | Faster entrances, brighter glow, bold headings and quick horizontal moves |
+| `documentary` | Serif typography, quiet dissolves and gentle pans |

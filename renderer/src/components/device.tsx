@@ -135,7 +135,7 @@ export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeigh
     const travel = Math.min(size.y - screenHeight, screenHeight * (scroll ? 1.6 : 0.6));
     move = seconds => image.y(image.y() - travel, seconds, glide);
   } else {
-    closest = Math.min(1.06, ceiling);
+    closest = Math.min(theme.direction.drift, ceiling);
     move = seconds => image.scale(closest, seconds, easeInOutSine);
   }
   return {

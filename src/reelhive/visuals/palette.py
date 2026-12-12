@@ -59,7 +59,15 @@ def sample(path: Path) -> tuple[float, str | None] | None:
 def palette(brief: Brief, run_dir: Path, logo: str | None, media: list[Path]) -> Theme:
     """Explicit colors win. Each selected shot gets one vote, regardless of resolution."""
     colors = brief.brand.colors
-    theme = Theme(logo=logo)
+    theme = Theme(logo=logo, directing_style=brief.directing_style)
+    if brief.directing_style == "documentary":
+        theme.typography, theme.heading_weight, theme.rounding = "serif", 700, 0.05
+    elif brief.directing_style == "minimal":
+        theme.heading_weight, theme.rounding = 650, 0.12
+    elif brief.directing_style == "saas_launch":
+        theme.heading_weight, theme.rounding = 850, 0.5
+    elif brief.directing_style == "cinematic":
+        theme.heading_weight, theme.rounding = 700, 0.08
     site = None
     saved = run_dir / "site-style.json"
     if brief.website_style and saved.is_file():

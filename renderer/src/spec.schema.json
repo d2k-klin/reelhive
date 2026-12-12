@@ -2419,6 +2419,18 @@
     },
     "Theme": {
       "properties": {
+        "directing_style": {
+          "default": "classic",
+          "enum": [
+            "classic",
+            "minimal",
+            "cinematic",
+            "saas_launch",
+            "documentary"
+          ],
+          "title": "Directing Style",
+          "type": "string"
+        },
         "typography": {
           "default": "sans",
           "enum": [
@@ -2801,6 +2813,7 @@
     "theme": {
       "$ref": "#/$defs/Theme",
       "default": {
+        "directing_style": "classic",
         "typography": "sans",
         "heading_weight": 800,
         "rounding": null,

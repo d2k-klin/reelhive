@@ -44,12 +44,12 @@ export const featureCard: Builder<SceneSpec> = function* (stage, layer, scene) {
     enter: seconds => {
       // The card rises into place, then its contents arrive in reading order.
       card.opacity(0);
-      card.y(card.y() + s * 0.04);
+      card.y(card.y() + s * theme.direction.rise);
       inner.forEach(node => node.opacity(0));
       const step = Math.min(0.12, seconds / 6);
       return exactly(seconds, all(
         card.opacity(1, seconds * 0.5, easeOutCubic),
-        card.y(card.y() - s * 0.04, seconds * 0.7, spring),
+        card.y(card.y() - s * theme.direction.rise, seconds * 0.7, spring),
         ...inner.map((node, i) => delay(seconds * 0.25 + i * step, node.opacity(1, seconds * 0.4, easeOutCubic))),
       ));
     },

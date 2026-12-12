@@ -75,9 +75,9 @@ function* transition(stage: Stage, prev: Shot | null, next: Shot, seconds: numbe
   } else if (prev.fullBleed) {
     // Out of a photo: it fades away under the next shot, which arrives as it always would.
     motions.push(prev.root.opacity(0, seconds, easeOutCubic));
-    if (!settle) {
+    if (!settle && stage.theme.direction.push > 0) {
       const axis = stage.portrait ? 'y' : 'x';
-      next.root[axis](stage.s * 0.08);
+      next.root[axis](stage.s * stage.theme.direction.push);
       motions.push(next.root[axis](0, seconds, spring));
     }
   } else if (prev.device && next.device) {
@@ -92,14 +92,16 @@ function* transition(stage: Stage, prev: Shot | null, next: Shot, seconds: numbe
       a.position(target, seconds, glide), a.scale(1 / ratio, seconds, glide), a.opacity(0, seconds, easeInCubic),
       ...prev.parts.filter(p => p.node !== a).map(p => (p.mover ?? p.node).opacity(0, seconds * CLEAR, easeOutCubic)),
     );
-  } else if (settle) {
+  } else if (stage.theme.direction.push === 0) {
+    motions.push(prev.root.opacity(0, seconds * CLEAR, glide));
+  } else if (settle || stage.theme.directing_style === 'cinematic') {
     next.root.scale(0.96);
     motions.push(
       prev.root.scale(1.04, seconds, easeInCubic), prev.root.opacity(0, seconds * CLEAR, easeOutCubic),
       next.root.scale(1, seconds, spring),
     );
   } else {
-    const distance = stage.s * 0.08;
+    const distance = stage.s * stage.theme.direction.push;
     const axis = stage.portrait ? 'y' : 'x';
     next.root[axis](distance);
     motions.push(
@@ -149,11 +151,11 @@ export default makeScene2D('from-spec', function* (view: View2D) {
     const enter = Math.min(!prev && motion.open != null ? motion.open : motion.enter, duration * 0.5);
     const cut = Math.min(motion.transition, enter);
     const carried = !!(prev?.device && shot.device);
-    const settle = item.kind === 'intro' || position === items.length - 1;
+    const settle = stage.theme.directing_style === 'cinematic' || item.kind === 'intro' || position === items.length - 1;
     const lead = prev ? cut * CLEAR * 0.8 : 0;
     const startsAt = useThread().time();
     const moments: Moment[] = [
-      {kind: 'cut', at: startsAt, detail: !prev ? 'open' : shot.context || prev.context ? 'dissolve' : shot.fullBleed ? 'dissolve' : carried ? 'carry' : settle ? 'settle' : 'push'},
+      {kind: 'cut', at: startsAt, detail: !prev ? 'open' : shot.context || prev.context ? 'dissolve' : shot.fullBleed ? 'dissolve' : carried ? 'carry' : theme.direction.push === 0 ? 'dissolve' : settle ? 'settle' : 'push'},
     ];
     yield* all(
       transition(stage, prev, shot, cut, settle),

@@ -23,6 +23,6 @@ export function* carryImage(stage: Stage, shot: Shot, file: string, duration: nu
   bg.moveToBottom();
   shot.context = true;
   const enter = shot.enter, hold = shot.hold;
-  shot.enter = (seconds, except) => all(enter(seconds, except), bg.opacity(0.16, seconds, glide));
-  shot.hold = seconds => all(hold(seconds), bg.scale(1 + Math.min(0.055, duration * 0.01), seconds, glide));
+  shot.enter = (seconds, except) => all(enter(seconds, except), bg.opacity(stage.theme.direction.overlay, seconds, glide));
+  shot.hold = seconds => all(hold(seconds), bg.scale(1 + Math.min(stage.theme.direction.drift - 1, duration * 0.01), seconds, glide));
 }

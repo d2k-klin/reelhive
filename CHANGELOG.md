@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-12
+
+### Added
+- Choose Minimal, Cinematic, SaaS Launch or Documentary in Style & brand. Each preset directs camera movement, transitions, typography and accents while preserving brand colors. Classic remains the default.
+
 ## [0.12.0] - 2026-12-12
 
 ### Added

@@ -67,3 +67,18 @@ def test_the_review_keeps_text_clear_of_the_apps_buttons(brief):
     spec.safe_area = PLATFORM_SAFE_AREAS["reels"]
     failed = [c for c in layout_checks(report, spec) if not c.passed]
     assert [c.name for c in failed] == ["safe_area"] and "bottom 22%" in failed[0].threshold
+
+
+@pytest.mark.parametrize("style", ["minimal", "cinematic", "saas_launch", "documentary"])
+def test_directing_presets_keep_brand_and_platform_limits(brief, tmp_path, style):
+    from reelhive.nodes.timing_node import motion_for
+    from reelhive.visuals.palette import palette
+
+    brief.directing_style = style
+    brief.brand.colors = ["#12ab34"]
+    theme = palette(brief, tmp_path, None, [])
+    assert theme.directing_style == style and theme.accent == "#12ab34"
+    assert motion_for(brief) != Motion()
+    brief.pacing = "punchy"
+    brief.platform = "shorts"
+    assert motion_for(brief).enter <= PUNCHY_MOTION.enter and motion_for(brief).open == 0

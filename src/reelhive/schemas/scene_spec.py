@@ -125,7 +125,11 @@ class VisualAsset(BaseModel):
         return self
 
 
+Direction = Literal["classic", "minimal", "cinematic", "saas_launch", "documentary"]
+
+
 class Theme(BaseModel):
+    directing_style: Direction = "classic"
     typography: Literal["sans", "serif", "mono"] = "sans"
     heading_weight: int = Field(800, ge=600, le=850)
     rounding: float | None = Field(None, ge=0, le=0.5)
