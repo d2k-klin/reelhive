@@ -188,6 +188,7 @@ class _SceneBase(BaseModel):
     duration_override: float | None = Field(None, ge=0.5, le=180)
     voice_override: Voice | None = None
     image_approved: bool = False
+    larger_detail: bool = False
     walkthrough: Literal["auto", "off", "point", "click", "scroll"] = Field(
         "auto", description="On product stills, point at a region, simulate a click, or scroll a tall page"
     )

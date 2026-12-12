@@ -126,6 +126,7 @@ class Service:
         """Edits invalidate every verdict and cut: check, render and review again from `critic`."""
         ctx.completed.difference_update(FINISHING)
         ctx.critic_passed = ctx.recheck_passed = ctx.story_reviewed = False
+        ctx.visual_repairs.clear()
         ctx.review_passed, ctx.review_rounds, ctx.plan_rounds, ctx.story_rounds = None, 0, 0, 0
 
     @staticmethod

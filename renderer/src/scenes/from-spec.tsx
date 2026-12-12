@@ -136,9 +136,11 @@ export default makeScene2D('from-spec', function* (view: View2D) {
   let prev: Shot | null = null;
   for (const [position, item] of items.entries()) {
     const duration = item.kind === 'intro' ? checkIntro(item.intro).duration : checkScene(item.scene).duration;
+    const shotStage = item.kind === 'scene' && item.scene.larger_detail
+      ? {...stage, type: {...stage.type, body: stage.type.body * 1.16}} : stage;
     const shot: Shot = item.kind === 'intro'
       ? yield* introShot(stage, shots, item.intro)
-      : yield* TEMPLATES[item.scene.visual && item.scene.template !== 'photo' ? 'image-full' : item.scene.template](stage, shots, item.scene);
+      : yield* TEMPLATES[item.scene.visual && item.scene.template !== 'photo' ? 'image-full' : item.scene.template](shotStage, shots, item.scene);
     const previous = items[position - 1];
     const context = item.kind === 'scene' && contextFile(item.scene,
       previous?.kind === 'scene' ? previous.scene.visual : null, position === 0 ? spec.preview_context : null);

@@ -37,6 +37,7 @@ export interface SceneSpec {
   narration: string;
   hold?: number;
   layout?: ShotLayout;
+  larger_detail?: boolean;
   walkthrough?: 'auto' | 'off' | 'point' | 'click' | 'scroll';
   pointer?: {x: number; y: number} | null;
   continuity?: 'auto' | 'overlay' | 'clean';

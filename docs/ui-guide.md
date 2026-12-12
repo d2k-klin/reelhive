@@ -252,3 +252,7 @@ uv run reelhive ui
 **The finished video differs from the preview.** Confirm that the scene was saved before approval. The preview shows the selected scene; the final render also includes transitions, the full timeline, mixed music, narration, and the ReelHive credit.
 
 For field-level brief details, see the [Brief reference](brief-reference.md). For source resolution, login state, masking, and image-generation rules, see [Visuals](visuals.md).
+
+### Visual review history
+
+**Let AI review the finished frames** sends one settled still per shot to the configured vision provider when enabled. The reviewer compares adjacent shots and can request a layout change, a calmer background, larger supporting text or removal of an automatic pointer. These targeted edits keep the script, narration, imagery and approvals intact. The result is rendered and reviewed again. Other issues use the regular planning repair path. After two failed repair rounds the studio stops for inspection. Expand **Visual review history** under Quality checks for scores, reasons and applied edits.

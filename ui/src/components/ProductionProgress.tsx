@@ -64,5 +64,15 @@ export function ProductionProgress({nodes, events}: {nodes: Record<string, NodeS
 
 export function QualityChecks({events}: {events:RunEvent[]}) {
   const results = latestQualityResults(events);
-  return <section><div className="section-title"><span>02</span><div><h2>Quality checks</h2><p>The story and video must meet these requirements before finishing.</p></div></div><div className="gate-list">{results.map(event => {const result=qualitySummary(event); return <div key={event.id} className={result.passed ? '' : 'gate-failed'}>{result.passed ? <Check size={16} aria-label="Passed"/> : <CircleAlert size={16} aria-label="Needs attention"/>}<strong>{result.label}</strong><span>{result.detail}</span></div>;})}{!results.length && <p className="muted">Checks appear once the scenes and narration are ready.</p>}</div></section>;
+  const history=events.filter(e=>e.type==='review.verdict'||(e.type==='fix.diff'&&e.data.visual));
+  return <section><div className="section-title"><span>02</span><div><h2>Quality checks</h2><p>The story and video must meet these requirements before finishing.</p></div></div><div className="gate-list">{results.map(event => {const result=qualitySummary(event); return <div key={event.id} className={result.passed ? '' : 'gate-failed'}>{result.passed ? <Check size={16} aria-label="Passed"/> : <CircleAlert size={16} aria-label="Needs attention"/>}<strong>{result.label}</strong><span>{result.detail}</span></div>;})}{!results.length && <p className="muted">Checks appear once the scenes and narration are ready.</p>}</div>
+    {!!history.length&&<details className="brief-details"><summary>Visual review history</summary>
+      {history.map(event=>event.type==='review.verdict'?<article key={event.id}>
+        <strong>{event.data.passed?'Passed':'Revisions requested'}</strong>
+        <p>{Object.entries(event.data.scores??{}).map(([name,value])=>name.replaceAll('_',' ')+' '+value+'/5').join(' · ')}</p>
+        {event.data.reasons?.map((reason:string,i:number)=><p key={i}>{reason}</p>)}
+      </article>:<ul key={event.id}>{event.data.changes.map((change:any,i:number)=>
+        <li key={i}>Scene {change.scene} · {Object.entries(change.after).map(([name,value])=>name.replaceAll('_',' ')+' → '+value).join(', ')} — {change.reason}</li>)}</ul>)}
+    </details>}
+  </section>;
 }

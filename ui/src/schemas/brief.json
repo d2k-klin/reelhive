@@ -647,6 +647,11 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
                   "walkthrough": {
                     "default": "auto",
                     "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
@@ -1135,6 +1140,11 @@
                   "image_approved": {
                     "default": false,
                     "title": "Image Approved",
+                    "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
                     "type": "boolean"
                   },
                   "walkthrough": {
@@ -1641,6 +1651,11 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
                   "walkthrough": {
                     "default": "auto",
                     "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
@@ -2145,6 +2160,11 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
                   "walkthrough": {
                     "default": "auto",
                     "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
@@ -2644,6 +2664,11 @@
                   "image_approved": {
                     "default": false,
                     "title": "Image Approved",
+                    "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
                     "type": "boolean"
                   },
                   "walkthrough": {
@@ -3147,6 +3172,11 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
                   "walkthrough": {
                     "default": "auto",
                     "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
@@ -3635,6 +3665,11 @@
                   "image_approved": {
                     "default": false,
                     "title": "Image Approved",
+                    "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
                     "type": "boolean"
                   },
                   "walkthrough": {
@@ -4127,6 +4162,11 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
                   "walkthrough": {
                     "default": "auto",
                     "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
@@ -4612,6 +4652,11 @@
                   "image_approved": {
                     "default": false,
                     "title": "Image Approved",
+                    "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
                     "type": "boolean"
                   },
                   "walkthrough": {
@@ -5128,6 +5173,11 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
                   "walkthrough": {
                     "default": "auto",
                     "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
@@ -5634,6 +5684,11 @@
                   "image_approved": {
                     "default": false,
                     "title": "Image Approved",
+                    "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
                     "type": "boolean"
                   },
                   "walkthrough": {

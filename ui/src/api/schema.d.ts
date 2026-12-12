@@ -972,6 +972,11 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
              * @default auto
@@ -1168,6 +1173,11 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
              * @default auto
@@ -1299,6 +1309,11 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
              * @default auto
@@ -1429,6 +1444,11 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
              * @default auto
@@ -1519,6 +1539,11 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
             /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
@@ -1759,6 +1784,11 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
              * @default auto
@@ -1858,6 +1888,11 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
             /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
@@ -1995,6 +2030,11 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
             /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
@@ -2151,6 +2191,11 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
             /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
@@ -2404,6 +2449,11 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page
              * @default auto
@@ -2534,6 +2584,11 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
             /**
              * Walkthrough
              * @description On product stills, point at a region, simulate a click, or scroll a tall page

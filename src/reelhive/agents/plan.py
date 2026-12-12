@@ -186,6 +186,7 @@ def keep_direction(planned: PlannedScene, scene: SceneT, prior: SceneT | None) -
         scene.visual_request = prior.visual_request
     if "hold" not in planned.model_fields_set:
         scene.hold = prior.hold
+    scene.larger_detail = prior.larger_detail
     if scene.visual_request == prior.visual_request:
         scene.pointer = prior.pointer
         if prior.pointer or "walkthrough" not in planned.model_fields_set:

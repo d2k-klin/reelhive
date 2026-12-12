@@ -53,6 +53,7 @@ class RunContext:
     critic_passed: bool = False
     recheck_passed: bool = False
     review_passed: bool | None = None  # None until the rendered cut has been reviewed
+    visual_repairs: list[dict] = field(default_factory=list)
     review_rounds: int = 0  # failed reviews so far; the production graph bounds the repair loop
     plan_rounds: int = 0  # rechecks that still failed after a fix; the production graph bounds those repairs too
     story_reviewed: bool = False  # the critic's rubric approved the plan (or its story repairs ran out)
@@ -84,6 +85,7 @@ class RunContext:
                 "recheck_passed": self.recheck_passed,
                 "review_passed": self.review_passed,
                 "review_rounds": self.review_rounds,
+                "visual_repairs": self.visual_repairs,
                 "plan_rounds": self.plan_rounds,
                 "story_reviewed": self.story_reviewed,
                 "story_rounds": self.story_rounds,
@@ -127,6 +129,7 @@ class RunContext:
             "recheck_passed",
             "review_passed",
             "review_rounds",
+            "visual_repairs",
             "plan_rounds",
             "story_reviewed",
             "story_rounds",

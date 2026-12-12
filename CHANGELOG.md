@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-12
+
+### Added
+- The opt-in AI frame review compares neighboring shots and can correct individual layouts, backgrounds, supporting type and pointer distractions before rendering again.
+- Visual review history shows scores and the reason for each targeted correction. Targeted edits preserve narration and approved imagery.
+
 ## [0.11.0] - 2026-12-12
 
 ### Added

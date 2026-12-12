@@ -20,6 +20,7 @@ from strands.types.event_loop import Usage
 
 from reelhive.agents.critic import Check
 from reelhive.agents.plan import brief_block
+from reelhive.agents.visual_repairs import VisualRepair
 from reelhive.core.context import RunContext
 from reelhive.nodes.base import AgentNode, _no_usage
 from reelhive.schemas.layout import Box, LayoutReport, ShotLayout
@@ -110,6 +111,12 @@ def layout_checks(report: LayoutReport, spec: SceneSpec) -> list[Check]:
 
 
 class FrameVerdict(BaseModel):
+    repairs: list[VisualRepair] = Field(
+        default_factory=list,
+        max_length=40,
+        description="Only for a failed cut. Give precise scene edits for inconsistent backgrounds, weak text, "
+        "distracting pointers or mismatched product layouts. Leave empty for copy or source problems.",
+    )
     focal_point: int = Field(ge=1, le=5, description="Each frame has one clear thing to look at")
     hierarchy: int = Field(ge=1, le=5, description="Headline, supporting text and labels read in a clear order")
     readability: int = Field(ge=1, le=5, description="Text is legible at phone size, with enough contrast")
@@ -170,7 +177,11 @@ class ReviewNode(AgentNode):
         content: list[ContentBlock] = [
             {
                 "text": f"{brief_block(ctx.brief)}\n\nOne settled frame per shot follows, in playing order "
-                f"({ctx.spec.width}x{ctx.spec.height}). Judge them as one piece."
+                f"({ctx.spec.width}x{ctx.spec.height}). Judge them as one piece. "
+                f"Palette: {ctx.spec.theme.background}, {ctx.spec.theme.text}, {ctx.spec.theme.accent}. "
+                "Compare each shot to its neighbors. For visual problems prefer targeted repairs: "
+                "clean removes a busy background, overlay restores continuity with the last image, "
+                "larger_detail enlarges supporting copy. Only propose changes that fix visible problems."
             }
         ]
         for kind, index, file in self.frames:
@@ -179,17 +190,21 @@ class ReviewNode(AgentNode):
             else:
                 scene = scenes[index]
                 caption = (
-                    f"Scene {index} [{scene.template}], on screen: {scene.text.model_dump_json(exclude_none=True)}"
+                    f"Scene {index} [{scene.template}], layout {getattr(scene, 'layout', 'text')}, "
+                    f"background {scene.continuity}, pointer {scene.walkthrough}, "
+                    f"on screen: {scene.text.model_dump_json(exclude_none=True)}"
                 )
             content.append({"text": caption})
             content.append({"image": {"format": "jpeg", "source": {"bytes": file.read_bytes()}}})
         return content
 
     def apply(self, ctx: RunContext, out: FrameVerdict) -> None:
-        scores = out.model_dump(exclude={"passed", "reasons"})
+        scores = out.model_dump(exclude={"passed", "reasons", "repairs"})
         passed = out.passed and min(scores.values()) >= 3
-        ctx.events.emit("review.verdict", node=self.name, scores=scores, passed=passed, reasons=out.reasons)
-        self.conclude(ctx, [] if passed else (out.reasons or ["frame review score below 3"]))
+        ctx.visual_repairs = [] if passed else [repair.model_dump() for repair in out.repairs]
+        reasons = out.reasons or [f"Scene {r.scene}: {r.reason}" for r in out.repairs]
+        ctx.events.emit("review.verdict", node=self.name, scores=scores, passed=passed, reasons=reasons)
+        self.conclude(ctx, [] if passed else (reasons or ["frame review score below 3"]))
 
     def conclude(self, ctx: RunContext, failures: list[str]) -> None:
         """Record the verdict. A failure reopens the repair path so `fix`, `recheck` and `render` run again; the

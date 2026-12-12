@@ -118,3 +118,21 @@ def test_frame_review_shows_every_settled_frame_to_a_vision_agent(config, brief)
     shots = len(spec["scenes"]) + 1  # every scene and the intro screen
     assert sum("image" in block for block in seen[0]) == shots
     assert (result.run_dir / "render" / "frames" / "intro.jpg").exists()
+
+
+def test_visual_revision_preserves_story_and_uses_no_second_planner_call(config, brief):
+    brief.frame_review = True
+    verdict = {
+        **FRAMES_FAIL,
+        "reasons": [],
+        "repairs": [{"scene": 1, "action": "larger_detail", "reason": "Supporting copy is faint at phone size"}],
+    }
+    renderer, renders = renderer_with_bad_cuts(0)
+    result, events, model = produce(config, brief, renderer, {"FrameVerdict": [verdict, FRAMES_PASS]})
+    assert result.status == "done" and len(renders) == 2
+    assert model.calls.count("ScenePlan") == 1
+    spec = json.loads((result.run_dir / "spec.json").read_text())
+    assert spec["scenes"][0]["larger_detail"] and not spec["scenes"][1]["larger_detail"]
+    assert spec["scenes"][0]["text"]["subline"] == "Find the waste"
+    diff = next(e.data for e in events if e.type == "fix.diff")
+    assert diff["visual"] and diff["changes"][0]["before"] == {"larger_detail": False}
