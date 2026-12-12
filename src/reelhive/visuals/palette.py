@@ -12,6 +12,7 @@ from PIL import Image
 
 from reelhive.schemas.brief import Brief
 from reelhive.schemas.scene_spec import Theme
+from reelhive.visuals.site_style import SiteStyle
 
 
 def mix(a: str, b: str, fraction: float) -> str:
@@ -59,6 +60,15 @@ def palette(brief: Brief, run_dir: Path, logo: str | None, media: list[Path]) ->
     """Explicit colors win. Each selected shot gets one vote, regardless of resolution."""
     colors = brief.brand.colors
     theme = Theme(logo=logo)
+    site = None
+    saved = run_dir / "site-style.json"
+    if brief.website_style and saved.is_file():
+        try:
+            site = SiteStyle.model_validate_json(saved.read_text())
+        except (ValueError, OSError):
+            pass
+    if site:
+        theme.typography, theme.heading_weight, theme.rounding = site.typography, site.heading_weight, site.rounding
     dark = brief.theme == "dark"
     if dark:
         theme.background, theme.surface = "#050505", "#171717"
@@ -70,18 +80,22 @@ def palette(brief: Brief, run_dir: Path, logo: str | None, media: list[Path]) ->
         theme.accent = colors[0]
     elif brand and brand[1]:
         theme.accent = brand[1]
+    elif site and site.accent:
+        theme.accent = site.accent
     elif accents:
         # Prefer a hue repeated across the edit over a single colorful outlier.
         buckets = [round(rgb_to_hsv(*bytes.fromhex(c[1:]))[0] * 12) % 12 for c in accents]
         winner = Counter(buckets).most_common(1)[0][0]
         theme.accent = accents[buckets.index(winner)]
-    elif samples or brand:
+    elif samples or brand or site:
         theme.accent = "#9ca3af"
     else:
         return theme
 
     if len(colors) >= 2:
         theme.background = colors[1]
+    elif not dark and site and site.background:
+        theme.background = site.background
     elif not dark:
         light = bool(samples) and median(value for value, _ in samples) >= 165
         # A near-black or white logo needs the opposite canvas, especially on title and closing shots.
@@ -91,6 +105,8 @@ def palette(brief: Brief, run_dir: Path, logo: str | None, media: list[Path]) ->
     r, g, b = bytes.fromhex(theme.background[1:])
     light_bg = 3 * r + 6 * g + b >= 1400
     theme.text = colors[2] if len(colors) == 3 else "#101318" if light_bg else "#f8fafc"
+    if not colors and not dark and site and site.text and site.background:
+        theme.text = site.text
     theme.surface = mix(theme.background, theme.text, 0.055)
     theme.muted = mix(theme.background, theme.text, 0.74)
     return theme

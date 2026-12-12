@@ -80,3 +80,7 @@ closing: Try CostHive free on GitHub.
 visuals:
   url: http://localhost:3000
 ```
+
+### Website styling
+
+`website_style` defaults to true. During the existing website visit ReelHive measures heading weight and font category, button radius, accent, page background and heading color. The result travels with new cuts in `site-style.json`. Brand colors take priority. The renderer uses bundled Inter, Source Serif 4 or Roboto Mono, without copying proprietary web fonts. Disable **Match website typography and styling** in Style & brand to keep the media palette and standard type.

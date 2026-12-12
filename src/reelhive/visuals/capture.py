@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 from reelhive.schemas.brief import Screenshots
 from reelhive.schemas.scene_spec import FORMATS
-from reelhive.visuals import products
+from reelhive.visuals import products, site_style
 
 
 def same_origin(base: str, route: str) -> str:
@@ -183,6 +183,7 @@ def discover(options: Screenshots, format: str, with_text: bool = False) -> list
             pages.append(
                 {
                     "route": resolved,
+                    "site_style": site_style.measure(page, options.mask),
                     "title": page.title(),
                     "headings": " | ".join(
                         page.locator("h1,h2").evaluate_all(

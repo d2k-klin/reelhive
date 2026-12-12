@@ -2078,6 +2078,37 @@
     },
     "Theme": {
       "properties": {
+        "typography": {
+          "default": "sans",
+          "enum": [
+            "sans",
+            "serif",
+            "mono"
+          ],
+          "title": "Typography",
+          "type": "string"
+        },
+        "heading_weight": {
+          "default": 800,
+          "maximum": 850,
+          "minimum": 600,
+          "title": "Heading Weight",
+          "type": "integer"
+        },
+        "rounding": {
+          "anyOf": [
+            {
+              "maximum": 0.5,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rounding"
+        },
         "background": {
           "default": "#0f1115",
           "title": "Background",
@@ -2429,6 +2460,9 @@
     "theme": {
       "$ref": "#/$defs/Theme",
       "default": {
+        "typography": "sans",
+        "heading_weight": 800,
+        "rounding": null,
         "background": "#0f1115",
         "surface": "#1a1d24",
         "text": "#f5f5f4",

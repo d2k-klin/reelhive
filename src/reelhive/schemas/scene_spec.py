@@ -121,6 +121,9 @@ class VisualAsset(BaseModel):
 
 
 class Theme(BaseModel):
+    typography: Literal["sans", "serif", "mono"] = "sans"
+    heading_weight: int = Field(800, ge=600, le=850)
+    rounding: float | None = Field(None, ge=0, le=0.5)
     background: str = "#0f1115"
     surface: str = "#1a1d24"
     text: str = "#f5f5f4"

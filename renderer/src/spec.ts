@@ -77,7 +77,7 @@ export interface Intro {
 export interface Spec {
   version: number;
   preview_context?: string | null;
-  theme?: Record<string, string | null>;
+  theme?: {logo?: string | null; [key: string]: string | number | null | undefined};
   width: number;
   height: number;
   fps: number;

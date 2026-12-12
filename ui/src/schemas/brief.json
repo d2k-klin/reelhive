@@ -240,6 +240,11 @@
       "description": "Made for Instagram Reels, YouTube Shorts or TikTok: a vertical, punchy, captioned cut that opens on its hook and keeps text clear of the app's buttons",
       "title": "Platform"
     },
+    "website_style": {
+      "default": true,
+      "title": "Website Style",
+      "type": "boolean"
+    },
     "brand": {
       "additionalProperties": false,
       "properties": {

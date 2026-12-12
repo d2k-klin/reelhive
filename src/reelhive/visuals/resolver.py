@@ -118,7 +118,11 @@ def catalog(ctx: RunContext) -> list[dict[str, Any]]:
             ctx.events.emit("node.task", node="scenes", task=f"Document pages unavailable: {e}")
     if options.source in ("auto", "screenshots") and options.screenshots:
         try:
-            entries += capture.discover(options.screenshots, ctx.brief.format)
+            pages = capture.discover(options.screenshots, ctx.brief.format)
+            style_file = ctx.run_dir / "site-style.json"
+            if ctx.brief.website_style and not style_file.exists() and pages and pages[0].get("site_style"):
+                style_file.write_text(json.dumps(pages[0]["site_style"]))
+            entries += [{k: v for k, v in p.items() if k != "site_style"} for p in pages]
         except Exception as e:
             ctx.events.emit("node.task", node="scenes", task=f"Screenshot discovery unavailable: {e}")
     return entries

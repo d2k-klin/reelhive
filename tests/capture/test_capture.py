@@ -180,3 +180,25 @@ def test_research_reads_the_products_a_page_describes_in_its_structured_data(sit
     [product] = collect([page])
     assert (product["price"], product["currency"], product["rating"]) == ("89.00", "USD", "4.8")
     assert product["images"] == [site + "/photo.jpg"]  # resolved against the page
+
+
+def test_site_style_uses_unmasked_actions_and_bundled_typography(site, brief, tmp_path):
+    from reelhive.visuals.capture import browser_context
+    from reelhive.visuals.palette import palette
+    from reelhive.visuals.site_style import measure
+
+    with browser_context(Screenshots(url=site), "16:9") as page:
+        page.set_content("""<body style="background:#efffff;color:#112233">
+          <h1 style="font:650 30px Georgia, serif">Welcome</h1>
+          <button class="private" style="background:red">private</button>
+          <button style="height:40px;border-radius:8px;background:#128744">Try now</button></body>""")
+        style = measure(page, [".private"])
+    assert style and style["accent"] == "#128744" and style["rounding"] == 0.2
+    (tmp_path / "site-style.json").write_text(json.dumps(style))
+    theme = palette(brief, tmp_path, None, [])
+    assert theme.typography == "serif" and theme.heading_weight == 650
+    assert (theme.background, theme.text, theme.accent) == ("#efffff", "#112233", "#128744")
+    brief.brand.colors = ["#fee123"]
+    assert palette(brief, tmp_path, None, []).accent == "#fee123"
+    brief.website_style = False
+    assert palette(brief, tmp_path, None, []).typography == "sans"

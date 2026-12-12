@@ -150,6 +150,7 @@ class Brief(Options):
         description="Made for Instagram Reels, YouTube Shorts or TikTok: a vertical, punchy, captioned cut that "
         "opens on its hook and keeps text clear of the app's buttons",
     )
+    website_style: bool = True
     brand: Brand = Brand()
     theme: Literal["default", "dark", "brand"] = "default"
     music_mood: Literal["calm", "upbeat", "dramatic", "inspiring", "tech"] | None = None

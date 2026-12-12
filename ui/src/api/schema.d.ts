@@ -877,6 +877,11 @@ export interface components {
              */
             platform?: ("reels" | "shorts" | "tiktok") | null;
             /**
+             * Website Style
+             * @default true
+             */
+            website_style: boolean;
+            /**
              * @default {
              *       "colors": []
              *     }
@@ -2241,6 +2246,8 @@ export interface components {
             duration: number;
             /**
              * @default {
+             *       "typography": "sans",
+             *       "heading_weight": 800,
              *       "background": "#0f1115",
              *       "surface": "#1a1d24",
              *       "text": "#f5f5f4",
@@ -2496,6 +2503,19 @@ export interface components {
         };
         /** Theme */
         Theme: {
+            /**
+             * Typography
+             * @default sans
+             * @enum {string}
+             */
+            typography: "sans" | "serif" | "mono";
+            /**
+             * Heading Weight
+             * @default 800
+             */
+            heading_weight: number;
+            /** Rounding */
+            rounding?: number | null;
             /**
              * Background
              * @default #0f1115

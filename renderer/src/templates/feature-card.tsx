@@ -15,7 +15,7 @@ export const featureCard: Builder<SceneSpec> = function* (stage, layer, scene) {
   const column = portrait ? width - s * 0.1 : width * 0.68;
   const card = new Rect({
     layout: true, direction: portrait ? 'column' : 'row', alignItems: portrait ? 'start' : 'center',
-    gap: s * (portrait ? 0.03 : 0.06), padding: s * 0.05, radius: s * 0.02, width,
+    gap: s * (portrait ? 0.03 : 0.06), padding: s * 0.05, radius: s * (theme.rounding == null ? 0.02 : theme.rounding * 0.09), width,
     fill: theme.surface, stroke: theme.accent + '48', lineWidth: s * 0.002,
     shadowColor: 'rgba(0,0,0,0.16)', shadowBlur: s * 0.05, shadowOffsetY: s * 0.02,
   });
