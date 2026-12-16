@@ -25,7 +25,7 @@ function flower(root: Node, x: number, y: number, size: number, fill: string, co
   return bloom;
 }
 
-function fit(node: Txt, limit: number, width: number) {
+export function fit(node: Txt, limit: number, width: number) {
   // Wrapped layouts alone cannot detect an unbreakable name or URL.
   const canvas = document.createElement('canvas').getContext('2d')!;
   while (node.fontSize() > 25) {
@@ -36,7 +36,7 @@ function fit(node: Txt, limit: number, width: number) {
   }
   canvas.font = `${node.fontWeight()} ${node.fontSize()}px ${node.fontFamily()}`;
   if (node.text().split(/\s+/).some(word=>canvas.measureText(word).width>=width)) {
-    node.text(node.text().replace(/\S{25,}/gu,word=>Array.from(word).reduce((out,ch)=>{
+    node.text(node.text().replace(/\S+/gu,word=>Array.from(word).reduce((out,ch)=>{
       const line=out.split('\n').at(-1) ?? '';
       return out+(canvas.measureText(line+ch).width>=width?'\n':'')+ch;
     },'')));

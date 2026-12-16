@@ -118,7 +118,7 @@ def mix_args(
     return [*inputs, "-filter_complex", graph, "-map", "[out]", "-t", f"{duration:.3f}", str(out)]
 
 
-def measure_loudness(path: Path) -> dict[str, str]:
+def measure_loudness(path: Path, target: str = LOUDNESS) -> dict[str, str]:
     """ffmpeg's loudnorm measurement of a file: integrated loudness, true peak, range, threshold and offset."""
     proc = subprocess.run(
         [
@@ -128,7 +128,7 @@ def measure_loudness(path: Path) -> dict[str, str]:
             "-i",
             str(path),
             "-af",
-            f"loudnorm={LOUDNESS}:print_format=json",
+            f"loudnorm={target}:print_format=json",
             "-f",
             "null",
             "-",
@@ -142,10 +142,10 @@ def measure_loudness(path: Path) -> dict[str, str]:
     return json.loads(found[-1])
 
 
-def normalize(src: Path, out: Path) -> Path:
+def normalize(src: Path, out: Path, target: str = LOUDNESS) -> Path:
     """Two passes: measure, then one linear gain onto the target, so the mix keeps its dynamics (no pumping).
     loudnorm falls back to gentle dynamic gain only where a linear one would clip the true-peak ceiling."""
-    m = measure_loudness(src)
+    m = measure_loudness(src, target)
     if float(m["input_i"]) < SILENT:
         shutil.copyfile(src, out)
         return out
@@ -154,7 +154,7 @@ def normalize(src: Path, out: Path) -> Path:
         f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}"
     )
     # loudnorm works at 192 kHz inside; -ar brings it back to the mix's rate.
-    _run(["-i", str(src), "-af", f"loudnorm={LOUDNESS}:{measured}:linear=true", "-ar", "48000", str(out)])
+    _run(["-i", str(src), "-af", f"loudnorm={target}:{measured}:linear=true", "-ar", "48000", str(out)])
     return out
 
 
@@ -166,7 +166,11 @@ def mix(run_dir: Path, spec: SceneSpec, narration: bool = True) -> Path:
     raw = audio / "mix.raw.wav"
     music = Path(spec.music) if spec.music else None
     _run(mix_args(voice, music, spec.duration, raw, spec.music_volume, effects))
-    out = normalize(raw, audio / "mix.wav")
+    # Normalizing a music-only mix to the speech target would undo its quieter gain.
+    target = LOUDNESS
+    if spec.recap_year:
+        target = "I=-16:TP=-2:LRA=11" if narration else "I=-23:TP=-2:LRA=11"
+    out = normalize(raw, audio / "mix.wav", target)
     raw.unlink()
     return out
 

@@ -1,14 +1,17 @@
 import {useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useMutation, useQuery} from '@tanstack/react-query';
-import {ArrowRight, Plus, Trash2} from 'lucide-react';
-import {ApiError, request, type Run} from '../api/client';
+import {ArrowRight, ArrowUp, ArrowDown, Plus, Trash2, X} from 'lucide-react';
+import {ApiError, apiUrl, request, type Run} from '../api/client';
 import type {components} from '../api/schema';
 import {ErrorNote, Field} from '../components/common';
 import './recap.css';
 
 type Plan = components['schemas']['Recap'];
 type Sources = components['schemas']['RecapRequest'];
+type Track = {file:string; title:string; artist?:string};
+const featured = ['feel-good.mp3','another-august.mp3','lifewave-2k.mp3','first-light-particles.mp3','vaporware-piano.mp3','piano-acoustic-bass.mp3'];
+const imageUrl = (key:string)=>apiUrl('/recaps/media/'+key);
 const currentYear = new Date().getUTCFullYear();
 const lines = (text:string) => text.split('\n').map(line=>line.trim()).filter(Boolean);
 
@@ -27,12 +30,14 @@ export function RecapPage() {
   const [year,setYear] = useState(String(copy?.year || currentYear));
   const [repos,setRepos] = useState('');
   const [notes,setNotes] = useState('');
+  const [mediaDir,setMediaDir] = useState('');
+  const music = useQuery({queryKey:['music'],queryFn:()=>request<Track[]>('/music')});
   const [portfolio,setPortfolio] = useState(true);
   const [milestones,setMilestones] = useState(true);
   const health = useQuery({queryKey:['health'],queryFn:()=>request<{credit_disabled:boolean}>('/health')});
   const analyze = useMutation({
     mutationFn:(sources:Sources)=>request<Plan>('/recaps/analyze','POST',sources),
-    onSuccess:data=>{setPlan(data); window.scrollTo(0,0);},
+    onSuccess:data=>{setPlan({...data,narrator:true}); window.scrollTo(0,0);},
   });
   const render = useMutation({
     mutationFn:(value:Plan)=>request<Run>('/recaps','POST',value),
@@ -41,6 +46,28 @@ export function RecapPage() {
   function update(index:number, change:Partial<Plan['moments'][number]>) {
     if (plan) setPlan({...plan,moments:plan.moments.map((item,i)=>i===index?{...item,...change}:item)});
   }
+  function move(i:number,by:number) {
+    if (!plan) return;
+    const moments=[...plan.moments];
+    moments.splice(i+by,0,...moments.splice(i,1));
+    setPlan({...plan,moments});
+  }
+  const upload = useMutation({
+    mutationFn:({file}:{file:File; index:number})=>{
+      const data = new FormData();
+      data.append('file',file);
+      return request<{key:string}>('/recaps/media','POST',data);
+    },
+    onSuccess:({key},{index})=>{
+      if(plan) update(index,{images:[...new Set([...(plan.moments[index].images??[]),key])]});
+    },
+  });
+  const showcase = plan?.template!=='classic';
+  const art = [...new Set(plan?.moments.flatMap(m=>m.images?.length?m.images:m.icon?[m.icon]:[])??[])];
+  const cover = art.length>6 ? Array.from({length:6},(_,i)=>art[Math.round(i*(art.length-1)/5)]) : art;
+  const tracks = music.data??[];
+  const favorites = featured.flatMap(name=>tracks.filter(t=>t.file===name));
+  const options = (items:Track[])=>items.map(t=><option key={t.file} value={t.file}>{t.title}{t.artist?' · '+t.artist:''}</option>);
   return <div className="recap">
     <div className="page-heading"><div>
       <div className="eyebrow">{plan?'02 / REVIEW':'01 / SOURCES'}</div>
@@ -51,7 +78,7 @@ export function RecapPage() {
       {!plan ? <form onSubmit={event=>{
         event.preventDefault();
         analyze.mutate({year:Number(year),project:project.trim()||null,repos:lines(repos),
-          highlights:lines(notes).map(note=>note.replace(/^[-*•]\s+/,'')),portfolio,milestones});
+          highlights:lines(notes).map(note=>note.replace(/^[-*•]\s+/,'')),portfolio,milestones,media_dir:portfolio&&mediaDir.trim()||null});
       }}>
         <fieldset disabled={analyze.isPending}>
           <div className="row">
@@ -65,28 +92,71 @@ export function RecapPage() {
             <textarea rows={4} value={notes} onChange={e=>setNotes(e.target.value)} placeholder={'Welcomed our first 100 customers\nRan a workshop for new contributors'}/>
           </Field>
           <label className="check"><input type="checkbox" checked={portfolio} onChange={e=>setPortfolio(e.target.checked)}/>Find apps, tools, games and publications in local sites</label>
+          {portfolio&&repos.trim()&&<Field label="Extra screenshot folder" hint="Optional. We’ll match files by name, such as Atlas-desktop.png, with products from your local site.">
+            <input maxLength={512} value={mediaDir} onChange={e=>setMediaDir(e.target.value)} placeholder="~/projects/screenshots"/>
+          </Field>}
           <label className="check"><input type="checkbox" checked={milestones} onChange={e=>setMilestones(e.target.checked)}/>Suggest milestones from Git history</label>
-          <small>Local analysis uses committed files. Public URLs send requests to GitHub for commit history only. Suggested milestones may include commit subjects.</small>
+          <small>Local analysis looks for committed icons, screenshots and post covers, plus images in your optional folder. Public URLs send requests to GitHub for commit history only. Suggested milestones may include commit subjects.</small>
           <ErrorNote error={message(analyze.error)}/>
           <button disabled={!repos.trim()&&!notes.trim()}>{analyze.isPending?'Analyzing…':'Review highlights'} <ArrowRight size={17}/></button>
         </fieldset>
       </form> : <form onSubmit={event=>{event.preventDefault();render.mutate(plan);}}>
-        <fieldset disabled={render.isPending}>
-          <Field label="Opening title"><input required maxLength={40} value={plan.project} onChange={e=>setPlan({...plan,project:e.target.value})}/></Field>
-          {plan.moments.map((moment,i)=><div className="recap-item" key={i}>
-            <div className="eyebrow">{String(i+1).padStart(2,'0')} {moment.kicker && ' / '+moment.kicker}</div>
-            <button type="button" className="icon" aria-label={'Remove moment '+(i+1)} disabled={plan.moments.length===1}
-              onClick={()=>setPlan({...plan,moments:plan.moments.filter((_,index)=>index!==i)})}><Trash2 size={16}/></button>
-            <input aria-label={'Headline '+(i+1)} required maxLength={40} value={moment.headline} onChange={e=>update(i,{headline:e.target.value})}/>
-            <textarea aria-label={'Supporting text '+(i+1)} rows={2} required maxLength={80} value={moment.subline} onChange={e=>update(i,{subline:e.target.value})}/>
-            {moment.monthly && <small>{moment.kicker==='Our growing archive'?'Cumulative publications':'Monthly commits'}, Jan–Dec<br/>{moment.monthly.join(' · ')}</small>}
-          </div>)}
-          <button type="button" className="secondary" disabled={plan.moments.length>=26}
-            onClick={()=>setPlan({...plan,moments:[...plan.moments,{headline:'Another win',subline:''}]})}><Plus size={16}/>Add a highlight</button>
-          <p>We’ll close with a thank-you and a toast to {plan.year+1}.</p>
+        <fieldset disabled={render.isPending||upload.isPending}>
+          <div className="row">
+          <Field label="Template"><select value={plan.template} onChange={e=>setPlan({...plan,template:e.target.value as Plan['template']})}>
+            <option value="showcase">Showcase · Images &amp; type</option><option value="classic">Classic · Color posters</option>
+          </select></Field>
           <Field label="Video format"><select value={plan.format} onChange={e=>setPlan({...plan,format:e.target.value as Plan['format']})}>
             <option value="9:16">Portrait · 9:16</option><option value="16:9">Landscape · 16:9</option><option value="1:1">Square · 1:1</option>
           </select></Field>
+          </div>
+          <Field label="Background music"><select value={plan.music??''} onChange={e=>setPlan({...plan,music:e.target.value||null})}>
+            <option value="">No music</option>
+            {plan.music&&!tracks.some(t=>t.file===plan.music)&&<option value={plan.music}>{plan.music}</option>}
+            <optgroup label="Year in Review picks">{options(favorites)}</optgroup>
+            <optgroup label="More from the library">{options(tracks.filter(t=>!featured.includes(t.file)))}</optgroup>
+          </select></Field>
+          <ErrorNote error={music.error}/>
+          {plan.music&&<audio key={plan.music} aria-label="Preview music" controls preload="metadata" onLoadedMetadata={e=>{e.currentTarget.volume=.35;}} src={apiUrl('/music/'+encodeURIComponent(plan.music))}/>}
+          <label className="check"><input type="checkbox" checked={plan.narrator} onChange={e=>setPlan({...plan,narrator:e.target.checked})}/>Motivational narrator</label>
+          {plan.narrator&&<Field label="Narrator voice" hint="Only filled notes are spoken. Clear a line to leave a pause. The first use may download local voice files.">
+            <select value={plan.voice} onChange={e=>setPlan({...plan,voice:e.target.value as Plan['voice']})}>
+              <option value="af_heart">Heart · Warm US</option><option value="am_michael">Michael · Steady US</option>
+              <option value="bf_emma">Emma · Clear UK</option><option value="bm_fable">Fable · Storyteller UK</option>
+              <option value="af_bella">Bella · Lively US</option><option value="am_fenrir">Fenrir · Deep US</option>
+              <option value="af_nicole">Nicole · Soft US</option><option value="am_puck">Puck · Playful US</option>
+              <option value="bf_isabella">Isabella · Poised UK</option><option value="bm_george">George · Classic UK</option>
+            </select>
+          </Field>}
+          <div className="eyebrow">OPENING</div>
+          <Field label="Opening title"><input required maxLength={40} value={plan.project} onChange={e=>setPlan({...plan,project:e.target.value})}/></Field>
+          {plan.narrator&&<Field label="Opening narrator note"><textarea rows={2} maxLength={120} value={plan.opening_note} onChange={e=>setPlan({...plan,opening_note:e.target.value})}/></Field>}
+          {plan.moments.map((moment,i)=><div className="recap-item" key={i}>
+            <div className="eyebrow">{String(i+1).padStart(2,'0')} {moment.kicker && ' / '+moment.kicker}</div>
+            <div className="toolbar">
+            <button type="button" className="icon" aria-label={'Move moment '+(i+1)+' up'} disabled={i===0} onClick={()=>move(i,-1)}><ArrowUp size={16}/></button>
+            <button type="button" className="icon" aria-label={'Move moment '+(i+1)+' down'} disabled={i===plan.moments.length-1} onClick={()=>move(i,1)}><ArrowDown size={16}/></button>
+            <button type="button" className="icon" aria-label={'Remove moment '+(i+1)} disabled={plan.moments.length===1}
+              onClick={()=>setPlan({...plan,moments:plan.moments.filter((_,index)=>index!==i)})}><Trash2 size={16}/></button></div>
+            {showcase&&!moment.monthly&&<div className="recap-art">
+              {moment.icon&&<button type="button" aria-label={'Remove icon from moment '+(i+1)} onClick={()=>update(i,{icon:null})}><img src={imageUrl(moment.icon)} alt=""/><X size={15}/></button>}
+              {moment.images?.map((key,j)=><button type="button" key={j} aria-label={'Remove image '+(j+1)+' from moment '+(i+1)}
+                onClick={()=>update(i,{images:moment.images?.filter((_,k)=>k!==j)})}><img src={imageUrl(key)} alt=""/><X size={15}/></button>)}
+              {(moment.images?.length??0)<9&&<label className="add-still"><Plus size={15}/>Add image<input type="file" aria-label={'Add image to moment '+(i+1)} accept="image/png,image/webp,image/jpeg"
+                onChange={e=>{const file=e.target.files?.[0]; if(file) upload.mutate({file,index:i}); e.target.value='';}}/></label>}
+              {upload.variables?.index===i&&<ErrorNote error={message(upload.error)}/>}
+            </div>}
+            <input aria-label={'Headline '+(i+1)} required maxLength={40} value={moment.headline} onChange={e=>update(i,{headline:e.target.value})}/>
+            <textarea aria-label={'Supporting text '+(i+1)} rows={2} required maxLength={80} value={moment.subline} onChange={e=>update(i,{subline:e.target.value})}/>
+            {plan.narrator&&<Field label={'Narrator note '+(i+1)}><textarea rows={2} maxLength={120} value={moment.note} placeholder="Leave blank for a pause" onChange={e=>update(i,{note:e.target.value})}/></Field>}
+            {moment.monthly && <small>{moment.kicker==='Our growing archive'?'Cumulative publications':'Monthly commits'}, Jan–Dec<br/>{moment.monthly.join(' · ')}</small>}
+          </div>)}
+          <button type="button" className="secondary" disabled={plan.moments.length>=26}
+            onClick={()=>setPlan({...plan,moments:[...plan.moments,{headline:'Another win',subline:'',note:''}]})}><Plus size={16}/>Add a highlight</button>
+          <div className="eyebrow">CLOSING</div>
+          <Field label="Thank-you message"><textarea required rows={2} maxLength={80} value={plan.thanks} onChange={e=>setPlan({...plan,thanks:e.target.value})}/></Field>
+          <Field label={'Toast to '+(plan.year+1)}><textarea required minLength={3} rows={2} maxLength={80} value={plan.toast} onChange={e=>setPlan({...plan,toast:e.target.value})}/></Field>
+          {plan.narrator&&<Field label="Closing narrator note"><textarea rows={2} maxLength={120} value={plan.closing_note} onChange={e=>setPlan({...plan,closing_note:e.target.value})}/></Field>}
           <label className="check"><input type="checkbox" disabled={health.data?.credit_disabled} checked={!!plan.mr_d&&!health.data?.credit_disabled}
             onChange={e=>setPlan({...plan,mr_d:e.target.checked})}/>Include the Mr.D end credit{health.data?.credit_disabled?' (disabled in settings)':''}</label>
           <ErrorNote error={message(render.error)}/>
@@ -95,10 +165,11 @@ export function RecapPage() {
         </fieldset>
       </form>}
       <aside>
-        <div className="recap-cover"><span>YEAR IN REVIEW</span><strong>{plan?.year||year||currentYear}</strong><b>{plan?.project||project||'Our year together'}</b></div>
+        <div className={'recap-cover'+(showcase?' showcase-cover':'')} style={{aspectRatio:(plan?.format??'16:9').replace(':','/')}}>
+          {showcase&&art.length>0&&<div className="cover-art">{cover.map(key=><img key={key} alt="" src={imageUrl(key)}/>)}</div>}<span>YEAR IN REVIEW</span><strong>{plan?.year||year||currentYear}</strong><b>{plan?.project||project||'Our year together'}</b></div>
         <h2>{plan?plan.moments.length+(plan.moments.length===1?' highlight':' highlights'):'From your year to a video'}</h2>
-        <p>{plan?'Edit or remove any highlight. The render uses your reviewed list, even if your repositories change.':'Review suggested stats, milestones and your own wins. ReelHive turns them into animated cards with an uplifting soundtrack.'}</p>
-        <small>Music only · No AI key needed</small>
+        <p>{plan?'Move highlights, edit the words and check every image before rendering. Your reviewed list stays with the run.':'Start with the Showcase template. Bring your icons, screenshots and story covers together with animated charts and a few words of encouragement.'}</p>
+        <small>{plan&&showcase?art.length+' unique images · ':''}{plan&&!plan.music&&!plan.narrator?'Silent export · ':''}No AI key needed</small>
       </aside>
     </div>
   </div>;

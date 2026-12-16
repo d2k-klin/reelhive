@@ -243,6 +243,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recaps/media/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recap Media */
+        get: operations["recap_media_api_recaps_media__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recaps/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Recap Media */
+        post: operations["add_recap_media_api_recaps_media_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/recaps": {
         parameters: {
             query?: never;
@@ -787,6 +821,11 @@ export interface components {
              * @description Numbers (1-based) of the brief's key-point notes this beat tells; a beat may cover several
              */
             covers?: number[];
+        };
+        /** Body_add_recap_media_api_recaps_media_post */
+        Body_add_recap_media_api_recaps_media_post: {
+            /** File */
+            file: string;
         };
         /** Body_upload_api_uploads_post */
         Body_upload_api_uploads_post: {
@@ -1541,6 +1580,10 @@ export interface components {
             kicker?: string | null;
             /** Monthly */
             monthly?: number[] | null;
+            /** Icon */
+            icon?: string | null;
+            /** Gallery */
+            gallery?: string[];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1778,6 +1821,15 @@ export interface components {
             subline: string;
             /** Monthly */
             monthly?: number[] | null;
+            /** Icon */
+            icon?: string | null;
+            /** Images */
+            images?: string[];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /**
          * Motion
@@ -2247,6 +2299,48 @@ export interface components {
              * @enum {string}
              */
             format: "9:16" | "16:9" | "1:1";
+            /**
+             * Template
+             * @default classic
+             * @enum {string}
+             */
+            template: "showcase" | "classic";
+            /**
+             * Music
+             * @default another-august.mp3
+             */
+            music: string | null;
+            /**
+             * Narrator
+             * @default false
+             */
+            narrator: boolean;
+            /**
+             * Voice
+             * @default af_heart
+             * @enum {string}
+             */
+            voice: "af_heart" | "af_bella" | "af_nicole" | "am_michael" | "am_fenrir" | "am_puck" | "bf_emma" | "bf_isabella" | "bm_george" | "bm_fable";
+            /**
+             * Opening Note
+             * @default
+             */
+            opening_note: string;
+            /**
+             * Closing Note
+             * @default
+             */
+            closing_note: string;
+            /**
+             * Thanks
+             * @default To everyone who built, tested, read or cheered us on, thank you.
+             */
+            thanks: string;
+            /**
+             * Toast
+             * @default Here’s to even bigger dreams and more wins together.
+             */
+            toast: string;
         };
         /** RecapRequest */
         RecapRequest: {
@@ -2268,6 +2362,8 @@ export interface components {
              * @default true
              */
             portfolio: boolean;
+            /** Media Dir */
+            media_dir?: string | null;
         };
         /** ReviewScene */
         ReviewScene: {
@@ -2435,6 +2531,12 @@ export interface components {
         SceneSpec: {
             /** Recap Year */
             recap_year?: number | null;
+            /**
+             * Recap Template
+             * @default classic
+             * @enum {string}
+             */
+            recap_template: "showcase" | "classic";
             /**
              * Version
              * @default 2
@@ -3444,6 +3546,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Recap"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recap_media_api_recaps_media__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_recap_media_api_recaps_media_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_recap_media_api_recaps_media_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

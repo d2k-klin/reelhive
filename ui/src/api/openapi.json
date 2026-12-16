@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.15.0"
+    "version": "0.16.0"
   },
   "paths": {
     "/api/health": {
@@ -426,6 +426,79 @@
                 "schema": {
                   "$ref": "#/components/schemas/Recap"
                 }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recaps/media/{key}": {
+      "get": {
+        "summary": "Recap Media",
+        "operationId": "recap_media_api_recaps_media__key__get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recaps/media": {
+      "post": {
+        "summary": "Add Recap Media",
+        "operationId": "add_recap_media_api_recaps_media_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_recap_media_api_recaps_media_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           },
@@ -1843,6 +1916,20 @@
           "narration"
         ],
         "title": "Beat"
+      },
+      "Body_add_recap_media_api_recaps_media_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_add_recap_media_api_recaps_media_post"
       },
       "Body_upload_api_uploads_post": {
         "properties": {
@@ -3484,6 +3571,25 @@
             ],
             "title": "Monthly"
           },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "gallery": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "title": "Gallery"
+          },
           "template": {
             "type": "string",
             "const": "hook",
@@ -4010,6 +4116,33 @@
               }
             ],
             "title": "Monthly"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "images": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "title": "Images"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Note",
+            "default": ""
           }
         },
         "type": "object",
@@ -4968,6 +5101,75 @@
             ],
             "title": "Format",
             "default": "9:16"
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "showcase",
+              "classic"
+            ],
+            "title": "Template",
+            "default": "classic"
+          },
+          "music": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music",
+            "default": "another-august.mp3"
+          },
+          "narrator": {
+            "type": "boolean",
+            "title": "Narrator",
+            "default": false
+          },
+          "voice": {
+            "type": "string",
+            "enum": [
+              "af_heart",
+              "af_bella",
+              "af_nicole",
+              "am_michael",
+              "am_fenrir",
+              "am_puck",
+              "bf_emma",
+              "bf_isabella",
+              "bm_george",
+              "bm_fable"
+            ],
+            "title": "Voice",
+            "default": "af_heart"
+          },
+          "opening_note": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Opening Note",
+            "default": ""
+          },
+          "closing_note": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Closing Note",
+            "default": ""
+          },
+          "thanks": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Thanks",
+            "default": "To everyone who built, tested, read or cheered us on, thank you."
+          },
+          "toast": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Toast",
+            "default": "Here\u2019s to even bigger dreams and more wins together."
           }
         },
         "type": "object",
@@ -5028,6 +5230,19 @@
             "type": "boolean",
             "title": "Portfolio",
             "default": true
+          },
+          "media_dir": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Dir"
           }
         },
         "additionalProperties": false,
@@ -5379,6 +5594,15 @@
               }
             ],
             "title": "Recap Year"
+          },
+          "recap_template": {
+            "type": "string",
+            "enum": [
+              "showcase",
+              "classic"
+            ],
+            "title": "Recap Template",
+            "default": "classic"
           },
           "version": {
             "type": "integer",

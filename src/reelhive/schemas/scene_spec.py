@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from reelhive.schemas.recap import MonthCounts
+from reelhive.schemas.recap import MonthCounts, Template
 from reelhive.schemas.voice import Voice
 
 FORMATS = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080)}
@@ -215,6 +215,8 @@ class _SceneBase(BaseModel):
 class HookScene(_SceneBase):
     kicker: str | None = Field(None, max_length=40)
     monthly: MonthCounts | None = None
+    icon: str | None = None
+    gallery: list[str] = Field(default_factory=list, max_length=9)
     template: Literal["hook"] = "hook"
     text: HookText
 
@@ -359,6 +361,7 @@ class SoundCue(BaseModel):
 
 class SceneSpec(BaseModel):
     recap_year: int | None = None
+    recap_template: Template = "classic"
     version: int = 2
     preview_context: str | None = None
     format: str = "16:9"

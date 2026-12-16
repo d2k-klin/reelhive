@@ -63,6 +63,34 @@
                     ],
                     "default": null,
                     "title": "Monthly"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Icon"
+                  },
+                  "images": {
+                    "items": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "maxItems": 9,
+                    "title": "Images",
+                    "type": "array"
+                  },
+                  "note": {
+                    "default": "",
+                    "maxLength": 120,
+                    "title": "Note",
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -90,6 +118,75 @@
                 "1:1"
               ],
               "title": "Format",
+              "type": "string"
+            },
+            "template": {
+              "default": "classic",
+              "enum": [
+                "showcase",
+                "classic"
+              ],
+              "title": "Template",
+              "type": "string"
+            },
+            "music": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "another-august.mp3",
+              "title": "Music"
+            },
+            "narrator": {
+              "default": false,
+              "title": "Narrator",
+              "type": "boolean"
+            },
+            "voice": {
+              "default": "af_heart",
+              "enum": [
+                "af_heart",
+                "af_bella",
+                "af_nicole",
+                "am_michael",
+                "am_fenrir",
+                "am_puck",
+                "bf_emma",
+                "bf_isabella",
+                "bm_george",
+                "bm_fable"
+              ],
+              "title": "Voice",
+              "type": "string"
+            },
+            "opening_note": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Opening Note",
+              "type": "string"
+            },
+            "closing_note": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Closing Note",
+              "type": "string"
+            },
+            "thanks": {
+              "default": "To everyone who built, tested, read or cheered us on, thank you.",
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Thanks",
+              "type": "string"
+            },
+            "toast": {
+              "default": "Here\u2019s to even bigger dreams and more wins together.",
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Toast",
               "type": "string"
             }
           },
@@ -1145,6 +1242,26 @@
                     ],
                     "default": null,
                     "title": "Monthly"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Icon"
+                  },
+                  "gallery": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 9,
+                    "title": "Gallery",
+                    "type": "array"
                   },
                   "template": {
                     "const": "hook",

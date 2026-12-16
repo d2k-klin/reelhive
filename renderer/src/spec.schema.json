@@ -863,6 +863,26 @@
           "default": null,
           "title": "Monthly"
         },
+        "icon": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Icon"
+        },
+        "gallery": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 9,
+          "title": "Gallery",
+          "type": "array"
+        },
         "template": {
           "const": "hook",
           "default": "hook",
@@ -2810,6 +2830,15 @@
       ],
       "default": null,
       "title": "Recap Year"
+    },
+    "recap_template": {
+      "default": "classic",
+      "enum": [
+        "showcase",
+        "classic"
+      ],
+      "title": "Recap Template",
+      "type": "string"
     },
     "version": {
       "default": 2,

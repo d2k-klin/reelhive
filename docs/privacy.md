@@ -23,7 +23,7 @@ ReelHive runs on your machine. This page lists what, if anything, leaves it, and
 
 ## Year in Review
 
-[Recaps](year-in-review.md) analyze local Git history, committed site catalogs and dated publication files on your machine. Public GitHub URLs request commit history from GitHub. No AI provider is used to create the recap. The reviewed highlights can contain commit subjects, project names and article titles. Check them before sharing. Publishing remains a separate opt-in workflow.
+[Recaps](year-in-review.md) analyze local Git history, committed site catalogs and dated publication files on your machine. Public GitHub URLs request commit history from GitHub. No AI provider is used to create the recap. The reviewed highlights can contain commit subjects, project names and article titles. Review these and every screenshot before sharing. Studio reads committed images from the local projects you select, plus files from an optional screenshot folder and manual uploads. It never follows web URLs in image references or launches the project. Local Chromium rasterizes linked SVG icons in offline image mode. Normalized WebP files persist under `runs/.recap-media/` for reuse across edits. Removing that cache breaks image previews and new renders of plans that refer to it. Completed runs have their own copies in `visuals/recap/`. Local speech may download Kokoro weights or voices on first use. Publishing remains a separate opt-in workflow.
 
 Year in Review defaults to no visible credit and no Mr.D metadata. Select **Include the Mr.D end credit** or use `--mr-d` to include both. The global disable switch takes precedence.
 

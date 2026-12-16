@@ -234,7 +234,25 @@ def create_app(
     def analyze_recap(value: RecapRequest) -> Recap:
         from reelhive.core.recap import analyze
 
-        return analyze(value)
+        return analyze(value, ws.root)
+
+    @app.get("/api/recaps/media/{key}")
+    def recap_media(key: str):
+        from reelhive.core.recap_media import media_path
+
+        path = media_path(ws.root, key)
+        if not path.is_file():
+            raise FileNotFoundError()
+        return FileResponse(path, media_type="image/webp")
+
+    @app.post("/api/recaps/media")
+    def add_recap_media(file: UploadFile):
+        from reelhive.core.recap_media import MAX_BYTES, cache_image
+
+        key = cache_image(ws.root, file.file.read(MAX_BYTES + 1))
+        if not key:
+            raise ValueError("Use a PNG, JPEG or WebP up to 8 MB, at least 32 pixels per side and up to 20 megapixels.")
+        return {"key": key}
 
     @app.post("/api/recaps", response_model=RunView)
     def create_recap(value: Recap):

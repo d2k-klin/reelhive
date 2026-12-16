@@ -21,3 +21,25 @@
   .app .sidebar nav a {padding:8px; gap:0}
   .sidebar .version {display:none}
 }
+.recap-layout :is(fieldset,form,.row,.field,.recap-item,select) {min-width:0}
+.recap-layout audio {width:100%; min-width:0}
+.recap-item .field,.recap-art {grid-column:1/-1}
+.recap-item .toolbar {gap:3px; margin:0}
+.recap-art {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.recap-art button {position:relative; background:#141513; padding:0; border-radius:6px; overflow:hidden}
+.recap-art button :is(img) {width:88px; height:62px; object-fit:contain}
+.recap-art button svg {position:absolute; right:0; top:0; background:#111; color:white}
+.add-still {display:flex; align-items:center; gap:5px; font-size:13px; position:relative; padding:9px; border:1px dashed var(--line); border-radius:6px; overflow:hidden}
+.add-still input {position:absolute; inset:0; opacity:0; cursor:pointer}
+.add-still:focus-within {outline:2px solid currentColor}
+.recap-cover {max-height:65vh; margin-inline:auto}
+.recap-cover strong {font-size:23cqw}
+.recap-cover b {font-size:4.7cqw}
+.showcase-cover {background:#0b0c0b; color:#f6f2e8; align-items:flex-start; padding-left:6%; text-align:left}
+.showcase-cover::before,.showcase-cover::after {display:none}
+.showcase-cover span {font-size:2.4cqw; margin-bottom:2cqw}
+.showcase-cover strong {font-size:19cqw; color:#daff5c}
+.showcase-cover b {max-width:49%; margin-top:1cqw; font-family:Georgia,serif}
+.cover-art {position:absolute; inset:0 1% 0 55%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:center; transform:rotate(-6deg); gap:3px; z-index:-1}
+.cover-art img {width:100%; height:16cqw; object-fit:contain}
+@media(max-width:540px){.recap-layout .row {display:grid; grid-template-columns:minmax(0,1fr)}}

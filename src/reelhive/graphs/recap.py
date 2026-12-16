@@ -1,4 +1,4 @@
-"""A reviewed recap goes directly to production. No model or speech service is needed."""
+"""A reviewed recap goes directly to production. Only optional local speech synthesis is needed."""
 
 from strands.multiagent.graph import Graph, GraphBuilder
 

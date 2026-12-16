@@ -102,9 +102,12 @@ class Brief(Options):
     @model_validator(mode="after")
     def recap_settings(self) -> Brief:
         if self.recap and (
-            self.frame_review or self.narration or self.level != "low" or self.format != self.recap.format
+            self.frame_review
+            or self.narration != self.recap.voiced
+            or self.level != "low"
+            or self.format != self.recap.format
         ):
-            raise ValueError("Recaps use local review, music only, low level and the planned format.")
+            raise ValueError("Recaps use local review, low level and the planned narration and format.")
         return self
 
     level: Literal["low", "medium", "high"] = Field(

@@ -32,6 +32,8 @@ export type ShotLayout = 'center' | 'split-left' | 'split-right';
 export interface SceneSpec {
   kicker?: string | null;
   monthly?: number[] | null;
+  gallery?: string[];
+  icon?: string | null;
   index: number;
   template: Template;
   start: number;
@@ -81,6 +83,7 @@ export interface Intro {
 
 export interface Spec {
   recap_year?: number | null;
+  recap_template?: 'classic' | 'showcase';
   version: number;
   preview_context?: string | null;
   theme?: {logo?: string | null; [key: string]: string | number | null | undefined};

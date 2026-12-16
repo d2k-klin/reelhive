@@ -37,3 +37,27 @@ for (const theme of ['light','dark']) test('accessible recap sources and review 
     expect(axe.violations.map(v=>[v.id,v.nodes[0]?.target])).toEqual([]);
   }
 });
+
+test('customize the showcase, change images, preview the score and switch off both tracks',async({page})=>{
+  await page.goto('/recap?token=e2e-token');
+  await page.getByLabel('Personal highlights').fill('Shipped it\nMet our readers');
+  await page.getByRole('button',{name:'Review highlights'}).click();
+  await expect(page.getByLabel('Video format')).toHaveValue('16:9');
+  await expect(page.getByLabel('Template',{exact:true})).toHaveValue('showcase');
+  await page.getByLabel('Background music',{exact:true}).selectOption('lifewave-2k.mp3');
+  await expect(page.getByLabel('Preview music')).toHaveAttribute('src',/lifewave-2k.mp3/);
+  await page.getByLabel('Narrator note 1',{exact:true}).fill('Keep going.');
+  await page.getByLabel('Move moment 1 down').click();
+  await expect(page.getByLabel('Narrator note 2',{exact:true})).toHaveValue('Keep going.');
+  const sample=await page.locator('.recap-cover').screenshot();
+  await page.getByLabel('Add image to moment 1').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:sample});
+  await expect(page.getByLabel('Remove image 1 from moment 1')).toBeVisible();
+  await page.getByLabel('Template',{exact:true}).selectOption('classic');
+  await expect(page.getByLabel('Remove image 1 from moment 1')).toHaveCount(0);
+  await page.getByLabel('Template',{exact:true}).selectOption('showcase');
+  await page.getByLabel('Remove image 1 from moment 1').click();
+  await page.getByLabel('Background music',{exact:true}).selectOption('');
+  await expect(page.getByLabel('Preview music')).toHaveCount(0);
+  await page.getByLabel('Motivational narrator').uncheck();
+  await expect(page.getByText(/Silent export/)).toBeVisible();
+});

@@ -194,3 +194,98 @@ def test_failed_layout_stops_before_master(config):
 
     result = Service(config, renderer=broken).run(recap_brief(analyze(RecapRequest(highlights=["Milestone"]))))
     assert result.status == "stopped" and not result.video
+
+
+def test_showcase_collects_committed_media_and_freezes_the_plan(config, tmp_path):
+    from PIL import Image
+
+    from reelhive.core.recap_media import media_path
+
+    site = tmp_path / "source"
+    site.mkdir()
+    git(site, "init", "-q")
+    (site / "index.html").write_text("""
+    <section id="apps"><article><img src="/app.png"><h3>Atlas</h3><p>Make maps.</p></article></section>
+    <section id="tools"><article><h3>Shore</h3></article></section>
+    """)
+    extra = tmp_path / "screens"
+    for folder in (site / "docs/screenshots", site / "content/blog", extra):
+        folder.mkdir(parents=True)
+    for path, color in [
+        (site / "app.png", "red"),
+        (site / "docs/screenshots/atlas-desktop.png", "green"),
+        (site / "story.webp", "blue"),
+        (extra / "Shore.png", "yellow"),
+    ]:
+        Image.new("RGB", (120, 80), color).save(path)
+    (site / "link.png").symlink_to(site / "app.png")
+    for title, cover in [("Story", "story.webp"), ("Link", "link.png"), ("Outside", "../../secret.png")]:
+        (site / f"content/blog/{title}.md").write_text(f"---\ntitle: {title}\ncover: /{cover}\ndate: 2023-02-01\n---")
+    commit(site, "Published", "2023-02-12")
+    (site / "app.png").write_bytes(b"not an image")
+    plan = analyze(RecapRequest(year=2023, repos=[str(site)], media_dir=str(extra)), config.runs_dir)
+    assert plan.template == "showcase" and plan.format == "16:9" and not plan.mr_d
+    apps, atlas, tools, posts = plan.moments[:4]
+    assert apps.images == [atlas.icon] and atlas.subline == "Make maps."
+    assert len(atlas.images) == len(tools.images) == len(posts.images) == 1
+    assert len(set(apps.images + atlas.images + tools.images + posts.images)) == 4
+    assert str(tmp_path) not in plan.model_dump_json()
+    site.rename(tmp_path / "moved")
+    service = Service(config, spec_only=True)
+    result = service.run(recap_brief(plan))
+    spec = service.load(result.run_dir).spec
+    assert spec.recap_template == "showcase"
+    assert (result.run_dir / spec.scenes[2].icon).read_bytes() == media_path(config.runs_dir, atlas.icon).read_bytes()
+    assert len(spec.scenes[0].gallery) == 4
+    assert spec.music.endswith("/feel-good.mp3")
+    with pytest.raises(ValueError):
+        media_path(config.runs_dir, "../app.png")
+
+
+def test_music_and_sparse_motivational_notes(config):
+    from conftest import StubTTS
+
+    from reelhive.schemas.recap import Recap
+
+    tts = StubTTS()
+    service = Service(config, tts=tts, spec_only=True)
+    plan = analyze(RecapRequest(highlights=["First workshop", "New release"]))
+    with pytest.raises(ValueError, match="library"):
+        Recap.model_validate(plan.model_dump() | {"music": "../../private.mp3"})
+    plan.music = None
+    plan.narrator = True
+    plan.voice = "bm_fable"
+    plan.moments[0].note = ""
+    plan.moments[1].note = "We kept going, day after day, even when it felt like we still had a long way to go."
+    result = service.run(recap_brief(plan))
+    spec = service.load(result.run_dir).spec
+    assert tts.calls == [plan.opening_note, plan.moments[1].note, plan.closing_note]
+    assert tts.voices == ["bm_fable"] * 3 and spec.music is None
+    assert not spec.scenes[1].audio and not spec.scenes[1].words
+    assert spec.scenes[2].duration > 7 and spec.scenes[2].words[0].start >= 0.3
+    assert spec.scenes[3].start > spec.scenes[2].start + spec.scenes[2].words[-1].end
+    plan.narrator = False
+    assert not recap_brief(plan).narration and not recap_brief(plan).music
+    plan.music = "first-light-particles.mp3"
+    result = service.run(recap_brief(plan))
+    spec = service.load(result.run_dir).spec
+    assert spec.music.endswith("/first-light-particles.mp3") and not any(s.audio for s in spec.scenes)
+    assert len(tts.calls) == 3
+
+
+def test_recap_image_upload_preview_and_invalid_input(config):
+    from io import BytesIO
+
+    from PIL import Image
+
+    data = BytesIO()
+    Image.new("RGB", (120, 80), "red").save(data, "PNG")
+    with TestClient(create_app(workspace=Workspace(config), token="t"), base_url="http://127.0.0.1") as client:
+        client.headers["origin"] = "http://127.0.0.1"
+        url = "/api/recaps/media"
+        result = client.post(url + "?token=t", files={"file": ("a.png", data.getvalue())})
+        key = result.json()["key"]
+        assert client.get(f"{url}/{key}").status_code == 401
+        preview = client.get(f"{url}/{key}?token=t")
+        assert preview.headers["content-type"] == "image/webp"
+        assert client.post(url + "?token=t", files={"file": ("a.jpg", b"bad")}).status_code == 422

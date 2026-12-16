@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-16
+
+### Added
+- New Year in Review projects open in **Showcase**, a landscape template with app icons, screenshot galleries, publication covers and animated charts. Classic posters, portrait and square formats remain available.
+- Discover images in committed local projects, match an optional screenshot folder and review, remove or upload stills in Studio. Reorder moments and customize the thank-you and toast.
+- Preview a soundtrack or choose no music. New reviews start with *Feel Good*, a relaxed beat. Two new CC0 piano options are *Lifewave 2k* and *First Light Particles*. Music-only recaps now target a quieter −23 LUFS.
+- Edit short motivational notes and choose a local narrator. Blank notes leave space for the music. Turn off both tracks for a silent cut. Spoken notes include timed subtitles.
+- The CLI supports `--media-dir`, `--template`, `--music`, `--narrate` and `--voice`. See [Year in Review](https://github.com/d2k-klin/reelhive/blob/v0.16.0/docs/year-in-review.md).
+
 ## [0.15.0] - 2026-12-16
 
 ### Added

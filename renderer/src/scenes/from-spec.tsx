@@ -18,6 +18,7 @@ import {easeInCubic, glide, spring} from '../motion';
 import {checkIntro, checkScene, type Intro, type SceneSpec, type Spec} from '../spec';
 import {type Stage, stageOf} from '../stage';
 import {addCreditCorner, creditEnd} from '../templates/credit';
+import {showcase} from '../templates/showcase';
 import {recapShot} from '../templates/recap';
 import {TEMPLATES} from '../templates';
 import {intro as introShot} from '../templates/intro';
@@ -143,6 +144,8 @@ export default makeScene2D('from-spec', function* (view: View2D) {
       ? {...stage, type: {...stage.type, body: stage.type.body * 1.16}} : stage;
     const shot: Shot = item.kind === 'intro'
       ? yield* introShot(stage, shots, item.intro)
+      : spec.recap_year && spec.recap_template === 'showcase'
+      ? yield* showcase(stage, shots, item.scene, spec.recap_year, items.length)
       : spec.recap_year
       ? recapShot(stage, shots, item.scene, spec.recap_year, items.length)
       : yield* TEMPLATES[item.scene.visual && item.scene.template !== 'photo' ? 'image-full' : item.scene.template](shotStage, shots, item.scene);

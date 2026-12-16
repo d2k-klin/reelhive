@@ -10,7 +10,8 @@ from pathlib import Path
 
 import httpx
 
-from reelhive.core.portfolio import Portfolio, git
+from reelhive.core.portfolio import Portfolio
+from reelhive.core.recap_git import git
 from reelhive.schemas.recap import Moment, Recap, RecapRequest
 
 Commit = tuple[str, date, str]
@@ -110,10 +111,13 @@ def milestones(commits: list[Commit]) -> Iterator[Moment]:
         yield moment
 
 
-def analyze(request: RecapRequest) -> Recap:
+def analyze(request: RecapRequest, root: Path = Path("runs")) -> Recap:
     year = request.year
     end = min(date(year, 12, 31), datetime.now(UTC).date())
-    portfolio = Portfolio()
+    extra = Path(request.media_dir).expanduser() if request.media_dir else None
+    if extra and (not extra.is_dir() or extra.is_symlink()):
+        raise ValueError("Choose a local screenshot folder.")
+    portfolio = Portfolio(root, extra)
     names: list[str] = []
     commits: dict[str, Commit] = {}
     for source in dict.fromkeys(request.repos):
@@ -139,7 +143,8 @@ def analyze(request: RecapRequest) -> Recap:
     previous = sum(
         day.year == year - 1 and (day.month, day.day) <= (end.month, end.day) for _, day, _ in commits.values()
     )
-    moments = portfolio.moments()
+    # Reserve room for the Git summary and every personal highlight.
+    moments = portfolio.moments()[: 26 - len(request.highlights) - (3 if current else 0)]
     has_portfolio = bool(moments)
     if current:
         total = len(current)
@@ -191,4 +196,32 @@ def analyze(request: RecapRequest) -> Recap:
         for i, item in enumerate(request.highlights)
     )
     project = request.project or (names[0][:40] if len(names) == 1 else "Our year together")
-    return Recap(year=year, project=project, moments=moments)
+    # Give each line breathing room, including at the opening and toast.
+    last_note = -1
+    for i, moment in enumerate(moments):
+        if i - last_note < 3 or i == len(moments) - 1:
+            continue
+        if moment.kicker == "Behind the scenes":
+            moment.note = "The small improvements add up. Keep showing up, one day at a time."
+        elif moment.kicker in {"From the archive", "Our growing archive"}:
+            moment.note = "A lesson we share today can be someone else’s starting point tomorrow."
+        elif moment.kicker == "Apps" and last_note < 0:
+            moment.note = "Think of the people you built these for. What could make their day a little easier?"
+        elif moment.kicker == "Games" and last_note < 0:
+            moment.note = "We made time to play, too. That’s where some of our best ideas start."
+        elif moment.kicker == "On our site" and "tools" in moment.headline and not moment.headline.startswith("More"):
+            moment.note = "We built tools for our own work, then shared them so others could build too."
+        elif moment.headline == "A proud moment":
+            moment.note = "Take a second to remember how far you’ve come."
+        if moment.note:
+            last_note = i
+    return Recap(
+        year=year,
+        project=project,
+        moments=moments,
+        template="showcase",
+        music="feel-good.mp3",
+        format="16:9",
+        opening_note="Remember when all this was just an idea? Look what we built together.",
+        closing_note=f"Here’s to {year + 1}. Let’s make it our best year yet.",
+    )
