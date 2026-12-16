@@ -110,9 +110,22 @@ def test_placeholder_generator_preserves_curated_music(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize(
     ("version", "ok"),
-    [("v24.14.0", True), ("v22.12.0", True), ("v22.11.0", False), ("v20.19.0", False), ("", False)],
+    [
+        ("v20.19.0", False),
+        ("v22.22.1", False),
+        ("v22.22.2", True),
+        ("v22.23.0", True),
+        ("v23.11.0", False),
+        ("v24.14.0", False),
+        ("v24.15.0", True),
+        ("v25.0.0", False),
+        ("v26.0.0", True),
+        ("v27.0.0", True),
+        ("v22.22", False),
+        ("", False),
+    ],
 )
-def test_doctor_requires_the_node_floor_vite_and_vitest_set(monkeypatch, version, ok):
+def test_doctor_checks_supported_node_versions(monkeypatch, version, ok):
     from reelhive import doctor
 
     monkeypatch.setattr(doctor.shutil, "which", lambda _name: "/usr/bin/node")

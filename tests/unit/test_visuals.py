@@ -228,3 +228,89 @@ def test_blank_image_folder_means_no_images():
 
     assert Visuals(images={"dir": " ", "describe_images": True}).images is None
     assert Visuals(images="").images is None
+
+
+def test_palette_follows_selected_screens_and_resets_after_edit(ctx):
+    folder = ctx.run_dir / "input"
+    png(folder / "unused.png")
+    screen = Image.new("RGB", (800, 800), "#12161b")
+    screen.paste("#3dd6f5", (20, 20, 100, 50))
+    screen.save(folder / "chosen.png")
+    ctx.brief.visuals = Visuals(images=Images(dir=str(folder)))
+    ctx.visual_catalog = catalog(ctx)
+    ctx.spec = SceneSpec(scenes=[scene("product_ui", image="chosen.png")])
+    original = ctx.spec.theme
+    resolve(ctx)
+    selected = ctx.spec.theme
+    assert selected.accent == "#3dd6f5"
+    assert selected.background != original.background
+    resolve(ctx)
+    assert ctx.spec.theme == selected
+    ctx.spec.scenes[0].visual_request = VisualRequest(kind="none")
+    resolve(ctx)
+    assert ctx.spec.theme == original
+
+
+def test_repeated_small_controls_beat_a_large_outlier_and_dark_keeps_its_background(ctx):
+    folder = ctx.run_dir / "input"
+    png(folder / "photo.png")
+    for name in ("one", "two"):
+        screen = Image.new("RGB", (800, 800), "white")
+        screen.paste("#205cec", (20, 20, 100, 50))
+        screen.save(folder / f"{name}.png")
+    ctx.brief.visuals = Visuals(images=Images(dir=str(folder)))
+    ctx.visual_catalog = catalog(ctx)
+    ctx.spec = SceneSpec(
+        scenes=[
+            scene("product_ui", image=f"{name}.png").model_copy(update={"index": i})
+            for i, name in enumerate(("photo", "one", "two"), 1)
+        ]
+    )
+    resolve(ctx)
+    assert ctx.spec.theme.accent == "#205cec"
+    assert ctx.spec.theme.text == "#101318"
+    assert min(bytes.fromhex(ctx.spec.theme.surface[1:])) > 210
+    ctx.brief.theme = "dark"
+    resolve(ctx)
+    assert ctx.spec.theme.accent == "#205cec"
+    assert ctx.spec.theme.background == "#050505"
+
+
+def test_logo_beats_media_and_explicit_brand_beats_logo(ctx):
+    logo = Image.new("RGBA", (100, 100), "#ff000000")
+    logo.paste("#0fb177", (20, 20, 40, 40))
+    logo.save(ctx.run_dir / "logo.png")
+    ctx.brief.brand.logo = str(ctx.run_dir / "logo.png")
+    ctx.spec = SceneSpec(theme=theme_for(ctx), scenes=[scene()])
+    png(ctx.run_dir / "media.png")
+    ctx.spec.scenes[0].visual = VisualAsset(source="provided", file="media.png")
+    resolve(ctx)
+    assert ctx.spec.theme.accent == "#0fb177"
+    ctx.brief.brand.colors = ["#8899ff", "#ffffff", "#252525"]
+    resolve(ctx)
+    theme = ctx.spec.theme
+    assert [theme.accent, theme.background, theme.text] == ctx.brief.brand.colors
+    assert theme.logo == "visuals/brand.png"
+    assert theme.surface == "#f3f3f3"
+    assert theme.muted == "#5e5e5e"
+
+
+def test_clip_uses_its_own_poster(ctx):
+    from reelhive.visuals.resolver import resolved_theme
+
+    poster = ctx.run_dir / "poster.png"
+    Image.new("RGB", (200, 200), "#eb0082").save(poster)
+    ctx.visual_catalog = [{"clip": "tour.mov", "poster": str(poster)}]
+    ctx.spec = SceneSpec(scenes=[scene(clip="tour.mov")])
+    ctx.spec.scenes[0].visual = VisualAsset(
+        source="provided", file="tour.mp4", media="video", width=1280, height=720, duration=5
+    )
+    assert resolved_theme(ctx).accent == "#eb0082"
+
+
+@pytest.mark.parametrize("color, expected_text", [("#000000", "#101318"), ("#ffffff", "#f8fafc")])
+def test_monochrome_logos_get_a_contrasting_canvas(ctx, color, expected_text):
+    logo = ctx.run_dir / "mark.png"
+    Image.new("RGB", (50, 50), color).save(logo)
+    ctx.brief.brand.logo = str(logo)
+    assert theme_for(ctx).text == expected_text

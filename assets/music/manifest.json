@@ -176,6 +176,39 @@
       "duration": 131.22,
       "source": "https://opengameart.org/content/piano-melody-with-acoustic-bass",
       "license": "CC0-1.0"
+    },
+    {
+      "file": "feel-good.mp3",
+      "title": "Feel Good - Relaxed beat",
+      "artist": "annandistance",
+      "mood": "upbeat",
+      "bpm": 95,
+      "bpm_estimated": true,
+      "duration": 114.68,
+      "source": "https://opengameart.org/content/feel-good-slow-ambient-track-with-a-beat",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "lifewave-2k.mp3",
+      "title": "Lifewave 2k - Uplifting piano",
+      "artist": "The Cynic Project",
+      "mood": "inspiring",
+      "bpm": 84,
+      "bpm_estimated": true,
+      "duration": 187.34,
+      "source": "https://opengameart.org/content/calm-ambient-3-lifewave-2k",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "first-light-particles.mp3",
+      "title": "First Light Particles - Atmospheric piano",
+      "artist": "Yoiyami",
+      "mood": "calm",
+      "bpm": 68,
+      "bpm_estimated": true,
+      "duration": 131.72,
+      "source": "https://opengameart.org/node/182244",
+      "license": "CC0-1.0"
     }
   ]
 }

@@ -226,6 +226,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recaps/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Analyze Recap */
+        post: operations["analyze_recap_api_recaps_analyze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recaps/media/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recap Media */
+        get: operations["recap_media_api_recaps_media__key__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recaps/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Recap Media */
+        post: operations["add_recap_media_api_recaps_media_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Recap */
+        post: operations["create_recap_api_recaps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/runs": {
         parameters: {
             query?: never;
@@ -754,6 +822,11 @@ export interface components {
              */
             covers?: number[];
         };
+        /** Body_add_recap_media_api_recaps_media_post */
+        Body_add_recap_media_api_recaps_media_post: {
+            /** File */
+            file: string;
+        };
         /** Body_upload_api_uploads_post */
         Body_upload_api_uploads_post: {
             /** Run Id */
@@ -783,6 +856,7 @@ export interface components {
         };
         /** Brief */
         Brief: {
+            recap?: components["schemas"]["Recap"] | null;
             /**
              * Level
              * @description Customization level: low = agents decide most, high = you direct every scene
@@ -877,6 +951,17 @@ export interface components {
              */
             platform?: ("reels" | "shorts" | "tiktok") | null;
             /**
+             * Directing Style
+             * @default classic
+             * @enum {string}
+             */
+            directing_style: "classic" | "minimal" | "cinematic" | "saas_launch" | "documentary";
+            /**
+             * Website Style
+             * @default true
+             */
+            website_style: boolean;
+            /**
              * @default {
              *       "colors": []
              *     }
@@ -966,6 +1051,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -1148,6 +1253,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1264,6 +1389,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1379,6 +1524,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1411,6 +1576,14 @@ export interface components {
              * @default 0
              */
             duration: number;
+            /** Kicker */
+            kicker?: string | null;
+            /** Monthly */
+            monthly?: number[] | null;
+            /** Icon */
+            icon?: string | null;
+            /** Gallery */
+            gallery?: string[];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1454,6 +1627,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -1618,6 +1811,26 @@ export interface components {
             /** Url */
             url: string;
         };
+        /** Moment */
+        Moment: {
+            /** Kicker */
+            kicker?: string | null;
+            /** Headline */
+            headline: string;
+            /** Subline */
+            subline: string;
+            /** Monthly */
+            monthly?: number[] | null;
+            /** Icon */
+            icon?: string | null;
+            /** Images */
+            images?: string[];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /**
          * Motion
          * @description Timing of the renderer's motion language, set by code so Python's checks and the renderer agree.
@@ -1678,6 +1891,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -1764,6 +1997,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -1820,6 +2073,13 @@ export interface components {
             headline: string;
             /** Subline */
             subline?: string | null;
+        };
+        /** Pointer */
+        Pointer: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
         /**
          * PostCopy
@@ -1878,6 +2138,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -2000,6 +2280,112 @@ export interface components {
              */
             instagram: components["schemas"]["InstagramSettings"];
         };
+        /** Recap */
+        Recap: {
+            /** Year */
+            year: number;
+            /** Project */
+            project: string;
+            /** Moments */
+            moments: components["schemas"]["Moment"][];
+            /** Analysis Notes */
+            analysis_notes?: string[];
+            /**
+             * Mr D
+             * @default false
+             */
+            mr_d: boolean;
+            /**
+             * Format
+             * @default 9:16
+             * @enum {string}
+             */
+            format: "9:16" | "16:9" | "1:1";
+            /**
+             * Template
+             * @default classic
+             * @enum {string}
+             */
+            template: "showcase" | "classic";
+            /**
+             * Music
+             * @default another-august.mp3
+             */
+            music: string | null;
+            /**
+             * Narrator
+             * @default false
+             */
+            narrator: boolean;
+            /**
+             * Voice
+             * @default af_heart
+             * @enum {string}
+             */
+            voice: "af_heart" | "af_bella" | "af_nicole" | "am_michael" | "am_fenrir" | "am_puck" | "bf_emma" | "bf_isabella" | "bm_george" | "bm_fable";
+            /**
+             * Opening Note
+             * @default
+             */
+            opening_note: string;
+            /**
+             * Closing Note
+             * @default
+             */
+            closing_note: string;
+            /**
+             * Thanks
+             * @default To everyone who built, tested, read or cheered us on, thank you.
+             */
+            thanks: string;
+            /**
+             * Toast
+             * @default Here’s to even bigger dreams and more wins together.
+             */
+            toast: string;
+        };
+        /** RecapRequest */
+        RecapRequest: {
+            /** Year */
+            year?: number;
+            /** Project */
+            project?: string | null;
+            /** Repos */
+            repos?: string[];
+            /** Highlights */
+            highlights?: string[];
+            /**
+             * Milestones
+             * @default true
+             */
+            milestones: boolean;
+            /**
+             * Portfolio
+             * @default true
+             */
+            portfolio: boolean;
+            /**
+             * Capture
+             * @default false
+             */
+            capture: boolean;
+            /** Site Url */
+            site_url?: string | null;
+            /** Product Urls */
+            product_urls?: string[];
+            /**
+             * Github Stats
+             * @default false
+             */
+            github_stats: boolean;
+            /**
+             * Activity
+             * @default true
+             */
+            activity: boolean;
+            /** Media Dir */
+            media_dir?: string | null;
+        };
         /** ReviewScene */
         ReviewScene: {
             /** Index */
@@ -2019,6 +2405,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -2144,11 +2550,21 @@ export interface components {
         };
         /** SceneSpec */
         SceneSpec: {
+            /** Recap Year */
+            recap_year?: number | null;
+            /**
+             * Recap Template
+             * @default classic
+             * @enum {string}
+             */
+            recap_template: "showcase" | "classic";
             /**
              * Version
              * @default 2
              */
             version: number;
+            /** Preview Context */
+            preview_context?: string | null;
             /**
              * Format
              * @default 16:9
@@ -2176,6 +2592,9 @@ export interface components {
             duration: number;
             /**
              * @default {
+             *       "directing_style": "classic",
+             *       "typography": "sans",
+             *       "heading_weight": 800,
              *       "background": "#0f1115",
              *       "surface": "#1a1d24",
              *       "text": "#f5f5f4",
@@ -2252,6 +2671,26 @@ export interface components {
              * @default false
              */
             image_approved: boolean;
+            /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
             /**
              * @default {
              *       "kind": "none"
@@ -2369,6 +2808,26 @@ export interface components {
              */
             image_approved: boolean;
             /**
+             * Larger Detail
+             * @default false
+             */
+            larger_detail: boolean;
+            /**
+             * Walkthrough
+             * @description On product stills, point at a region, simulate a click, or scroll a tall page
+             * @default auto
+             * @enum {string}
+             */
+            walkthrough: "auto" | "off" | "point" | "click" | "scroll";
+            pointer?: components["schemas"]["Pointer"] | null;
+            /**
+             * Continuity
+             * @description Overlay an explanation on the preceding image, or use a clean slide for a new subject
+             * @default auto
+             * @enum {string}
+             */
+            continuity: "auto" | "overlay" | "clean";
+            /**
              * @default {
              *       "kind": "none"
              *     }
@@ -2417,6 +2876,25 @@ export interface components {
         };
         /** Theme */
         Theme: {
+            /**
+             * Directing Style
+             * @default classic
+             * @enum {string}
+             */
+            directing_style: "classic" | "minimal" | "cinematic" | "saas_launch" | "documentary";
+            /**
+             * Typography
+             * @default sans
+             * @enum {string}
+             */
+            typography: "sans" | "serif" | "mono";
+            /**
+             * Heading Weight
+             * @default 800
+             */
+            heading_weight: number;
+            /** Rounding */
+            rounding?: number | null;
             /**
              * Background
              * @default #0f1115
@@ -3069,6 +3547,136 @@ export interface operations {
             };
         };
     };
+    analyze_recap_api_recaps_analyze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecapRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recap"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recap_media_api_recaps_media__key__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_recap_media_api_recaps_media_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_recap_media_api_recaps_media_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_recap_api_recaps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Recap"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_runs_api_runs_get: {
         parameters: {
             query?: never;
@@ -3355,7 +3963,9 @@ export interface operations {
     };
     edit_spec_api_runs__run_id__spec_put: {
         parameters: {
-            query?: never;
+            query?: {
+                storyboard?: boolean;
+            };
             header?: never;
             path: {
                 run_id: string;

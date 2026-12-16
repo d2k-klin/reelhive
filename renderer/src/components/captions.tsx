@@ -48,7 +48,7 @@ export function captionTrack(stage: Stage, layer: Node, scenes: SceneSpec[]): Th
   const band = stage.captions!;
   const size = stage.s * 0.048;
   const pill = new Rect({
-    layout: true, y: band.cy, opacity: 0, radius: size * 0.5, fill: stage.theme.background + 'cc',
+    layout: true, y: band.cy, opacity: 0, radius: size * 0.5, fill: stage.theme.background + 'eb',
     paddingLeft: size * 0.7, paddingRight: size * 0.7, paddingTop: size * 0.3, paddingBottom: size * 0.3, gap: size * 0.28,
   });
   layer.add(pill);
@@ -66,7 +66,7 @@ export function captionTrack(stage: Stage, layer: Node, scenes: SceneSpec[]): Th
       clock = phrase.start + 0.12;
       for (const [i, word] of phrase.words.entries()) {
         yield* waitFor(Math.max(0, word.start - clock));
-        words.forEach((node, j) => node.fill(j === i ? stage.theme.accent : stage.theme.text));
+        words.forEach((node, j) => node.fill(j === i ? stage.theme.accentInk : stage.theme.text));
         clock = Math.max(clock, word.start);
       }
       yield* waitFor(Math.max(0, phrase.end - clock - 0.1));

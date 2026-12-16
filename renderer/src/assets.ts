@@ -36,8 +36,11 @@ export function embedAssets(spec: Spec, runDir: string): Spec {
     return `/${encodeURIComponent(basename(path))}`;
   };
   return {...spec,
+    ...(spec.preview_context ? {preview_context: dataUrl(spec.preview_context)} : {}),
     theme: {...spec.theme, ...(spec.theme?.logo ? {logo: dataUrl(spec.theme.logo)} : {})},
     scenes: spec.scenes.map(scene => ({...scene,
+      ...(scene.gallery?.length ? {gallery: scene.gallery.map(dataUrl)} : {}),
+      ...(scene.icon ? {icon: dataUrl(scene.icon)} : {}),
       visual: scene.visual
         ? {...scene.visual, file: scene.visual.media === 'video' ? clipUrl(scene.visual.file) : dataUrl(scene.visual.file)}
         : null,

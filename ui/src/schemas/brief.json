@@ -1,6 +1,216 @@
 {
   "additionalProperties": false,
   "properties": {
+    "recap": {
+      "anyOf": [
+        {
+          "properties": {
+            "year": {
+              "maximum": 9998,
+              "minimum": 1971,
+              "title": "Year",
+              "type": "integer"
+            },
+            "project": {
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Project",
+              "type": "string"
+            },
+            "moments": {
+              "items": {
+                "properties": {
+                  "kicker": {
+                    "anyOf": [
+                      {
+                        "maxLength": 40,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Kicker"
+                  },
+                  "headline": {
+                    "maxLength": 40,
+                    "minLength": 1,
+                    "title": "Headline",
+                    "type": "string"
+                  },
+                  "subline": {
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "title": "Subline",
+                    "type": "string"
+                  },
+                  "monthly": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "maxItems": 12,
+                        "minItems": 12,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Monthly"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Icon"
+                  },
+                  "images": {
+                    "items": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "maxItems": 9,
+                    "title": "Images",
+                    "type": "array"
+                  },
+                  "note": {
+                    "default": "",
+                    "maxLength": 120,
+                    "title": "Note",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "headline",
+                  "subline"
+                ],
+                "title": "Moment",
+                "type": "object"
+              },
+              "maxItems": 26,
+              "minItems": 1,
+              "title": "Moments",
+              "type": "array"
+            },
+            "analysis_notes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Analysis Notes",
+              "type": "array"
+            },
+            "mr_d": {
+              "default": false,
+              "title": "Mr D",
+              "type": "boolean"
+            },
+            "format": {
+              "default": "9:16",
+              "enum": [
+                "9:16",
+                "16:9",
+                "1:1"
+              ],
+              "title": "Format",
+              "type": "string"
+            },
+            "template": {
+              "default": "classic",
+              "enum": [
+                "showcase",
+                "classic"
+              ],
+              "title": "Template",
+              "type": "string"
+            },
+            "music": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "another-august.mp3",
+              "title": "Music"
+            },
+            "narrator": {
+              "default": false,
+              "title": "Narrator",
+              "type": "boolean"
+            },
+            "voice": {
+              "default": "af_heart",
+              "enum": [
+                "af_heart",
+                "af_bella",
+                "af_nicole",
+                "am_michael",
+                "am_fenrir",
+                "am_puck",
+                "bf_emma",
+                "bf_isabella",
+                "bm_george",
+                "bm_fable"
+              ],
+              "title": "Voice",
+              "type": "string"
+            },
+            "opening_note": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Opening Note",
+              "type": "string"
+            },
+            "closing_note": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Closing Note",
+              "type": "string"
+            },
+            "thanks": {
+              "default": "To everyone who built, tested, read or cheered us on, thank you.",
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Thanks",
+              "type": "string"
+            },
+            "toast": {
+              "default": "Here\u2019s to even bigger dreams and more wins together.",
+              "maxLength": 80,
+              "minLength": 3,
+              "title": "Toast",
+              "type": "string"
+            }
+          },
+          "required": [
+            "year",
+            "project",
+            "moments"
+          ],
+          "title": "Recap",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "level": {
       "default": "low",
       "description": "Customization level: low = agents decide most, high = you direct every scene",
@@ -239,6 +449,23 @@
       "default": null,
       "description": "Made for Instagram Reels, YouTube Shorts or TikTok: a vertical, punchy, captioned cut that opens on its hook and keeps text clear of the app's buttons",
       "title": "Platform"
+    },
+    "directing_style": {
+      "default": "classic",
+      "enum": [
+        "classic",
+        "minimal",
+        "cinematic",
+        "saas_launch",
+        "documentary"
+      ],
+      "title": "Directing Style",
+      "type": "string"
+    },
+    "website_style": {
+      "default": true,
+      "title": "Website Style",
+      "type": "boolean"
     },
     "brand": {
       "additionalProperties": false,
@@ -642,6 +869,65 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -933,6 +1219,57 @@
                     "title": "Duration",
                     "type": "number"
                   },
+                  "kicker": {
+                    "anyOf": [
+                      {
+                        "maxLength": 40,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Kicker"
+                  },
+                  "monthly": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "maxItems": 12,
+                        "minItems": 12,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Monthly"
+                  },
+                  "icon": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Icon"
+                  },
+                  "gallery": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 9,
+                    "title": "Gallery",
+                    "type": "array"
+                  },
                   "template": {
                     "const": "hook",
                     "default": "hook",
@@ -1077,6 +1414,65 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {
@@ -1528,6 +1924,65 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -1978,6 +2433,65 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -2424,6 +2938,65 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {
@@ -2872,6 +3445,65 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -3307,6 +3939,65 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {
@@ -3744,6 +4435,65 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -4176,6 +4926,65 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {
@@ -4637,6 +5446,65 @@
                     "title": "Image Approved",
                     "type": "boolean"
                   },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
+                  },
                   "visual_request": {
                     "properties": {
                       "kind": {
@@ -5090,6 +5958,65 @@
                     "default": false,
                     "title": "Image Approved",
                     "type": "boolean"
+                  },
+                  "larger_detail": {
+                    "default": false,
+                    "title": "Larger Detail",
+                    "type": "boolean"
+                  },
+                  "walkthrough": {
+                    "default": "auto",
+                    "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+                    "enum": [
+                      "auto",
+                      "off",
+                      "point",
+                      "click",
+                      "scroll"
+                    ],
+                    "title": "Walkthrough",
+                    "type": "string"
+                  },
+                  "pointer": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "x": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "X",
+                            "type": "number"
+                          },
+                          "y": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "title": "Y",
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "title": "Pointer",
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
+                  },
+                  "continuity": {
+                    "default": "auto",
+                    "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+                    "enum": [
+                      "auto",
+                      "overlay",
+                      "clean"
+                    ],
+                    "title": "Continuity",
+                    "type": "string"
                   },
                   "visual_request": {
                     "properties": {

@@ -25,6 +25,8 @@ def cut_brief(
 ) -> Brief:
     """The parent's brief aimed at the new target (validated like any brief). Scenes written for the parent are
     dropped: they were timed for it."""
+    if parent.recap:
+        raise ValueError("Open Year in Review to export this recap in another format.")
     data = parent.model_dump(mode="json") | {"scenes": None}
     if platform:
         data |= {**PLATFORM_DEFAULTS, "platform": platform, "duration": min(parent.duration, SOCIAL_SECONDS)}
@@ -44,6 +46,8 @@ def seed(parent: Path, child: Path) -> None:
     (child / CUT_FILE).write_text(
         json.dumps({"run": parent.name, "beats": [b.model_dump(mode="json") for b in beats]}, indent=2)
     )
+    if (parent / "site-style.json").is_file():
+        shutil.copyfile(parent / "site-style.json", child / "site-style.json")
     if (parent / "research.json").exists():
         shutil.copyfile(parent / "research.json", child / "research.json")
     for saved in ("product", "repo"):

@@ -30,6 +30,10 @@ export interface Visual {
 export type ShotLayout = 'center' | 'split-left' | 'split-right';
 
 export interface SceneSpec {
+  kicker?: string | null;
+  monthly?: number[] | null;
+  gallery?: string[];
+  icon?: string | null;
   index: number;
   template: Template;
   start: number;
@@ -37,6 +41,10 @@ export interface SceneSpec {
   narration: string;
   hold?: number;
   layout?: ShotLayout;
+  larger_detail?: boolean;
+  walkthrough?: 'auto' | 'off' | 'point' | 'click' | 'scroll';
+  pointer?: {x: number; y: number} | null;
+  continuity?: 'auto' | 'overlay' | 'clean';
   /** photo only: the slow camera move across it. */
   motion?: 'push_in' | 'pull_out' | 'pan_left' | 'pan_right';
   /** The narration's words as spoken, in seconds from the scene's start. */
@@ -74,8 +82,11 @@ export interface Intro {
 }
 
 export interface Spec {
+  recap_year?: number | null;
+  recap_template?: 'classic' | 'showcase';
   version: number;
-  theme?: Record<string, string | null>;
+  preview_context?: string | null;
+  theme?: {logo?: string | null; [key: string]: string | number | null | undefined};
   width: number;
   height: number;
   fps: number;

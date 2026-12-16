@@ -77,7 +77,16 @@ def safe_area_for(brief: Brief) -> SafeArea:
 
 
 def motion_for(brief: Brief) -> Motion:
-    motion = PUNCHY_MOTION if brief.pacing == "punchy" else Motion()
+    motion = {
+        "minimal": Motion(enter=0.56, transition=0.35),
+        "cinematic": Motion(enter=1.1, transition=0.85),
+        "saas_launch": Motion(enter=0.52, transition=0.36),
+        "documentary": Motion(enter=0.95, transition=0.72),
+    }.get(brief.directing_style, Motion())
+    if brief.pacing == "punchy":
+        motion = Motion(
+            enter=min(motion.enter, PUNCHY_MOTION.enter), transition=min(motion.transition, PUNCHY_MOTION.transition)
+        )
     # A feed autoplays the first frame and shows it as the cover, so a platform cut opens already settled.
     return motion.model_copy(update={"open": 0.0}) if brief.platform else motion
 

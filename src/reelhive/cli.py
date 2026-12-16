@@ -87,6 +87,99 @@ def _printer(verbose: bool):
 
 
 @app.command()
+def recap(
+    repo: list[str] = typer.Option([], "--repo", help="Local Git checkout or public GitHub URL. Repeat for more."),
+    highlight: list[str] = typer.Option([], "--highlight", help="Personal win, up to 80 characters. Repeat for more."),
+    project: str | None = typer.Option(None, "--project"),
+    year: int | None = typer.Option(None, "--year"),
+    format: str = typer.Option("16:9", "--format", help="9:16, 16:9 or 1:1."),
+    template: str = typer.Option("showcase", "--template", help="showcase or classic."),
+    media_dir: Path | None = typer.Option(
+        None,
+        "--media-dir",
+        exists=True,
+        file_okay=False,
+        help="Extra product screenshots named after each app, tool or game.",
+    ),
+    music: str = typer.Option("feel-good.mp3", "--music", help="Bundled track filename, or none."),
+    narrate: bool = typer.Option(False, "--narrate", help="Speak the short motivational notes locally."),
+    voice: str = typer.Option("af_heart", "--voice", help="Named Kokoro voice."),
+    mr_d: bool = typer.Option(False, "--mr-d", help="Include the Mr.D credit."),
+    capture: bool = typer.Option(
+        False, "--capture", help="Fill missing screenshots using public pages and linked public GitHub repositories."
+    ),
+    site_url: str | None = typer.Option(
+        None, "--site-url", help="Public HTTPS site for the project and relative product links. Enables capture."
+    ),
+    product_url: list[str] = typer.Option(
+        [],
+        "--product-url",
+        help="Optional Name=https://example.com/demo for a product missing a screenshot. Repeat as needed.",
+    ),
+    github_stats: bool = typer.Option(
+        False, "--github-stats", help="Read release and Actions totals for GitHub origins with your signed-in gh CLI."
+    ),
+    no_activity: bool = typer.Option(False, "--no-activity", help="Skip tag, release and pipeline statistics."),
+    no_portfolio: bool = typer.Option(False, "--no-portfolio", help="Skip site catalogs and publications."),
+    no_milestones: bool = typer.Option(False, "--no-milestones", help="Omit commit subjects."),
+    preview: bool = typer.Option(False, "--preview", help="Print all cards without rendering."),
+    config_file: Path = typer.Option(None, "--config", exists=True, dir_okay=False),
+):
+    """Celebrate a year of achievements with music and animated highlights."""
+    from datetime import UTC, datetime
+
+    from reelhive.core.recap import analyze
+    from reelhive.core.service import Service
+    from reelhive.nodes.recap_node import cards, recap_brief
+    from reelhive.schemas.recap import Recap, RecapRequest
+
+    try:
+        request = RecapRequest(
+            year=year if year is not None else datetime.now(UTC).year,
+            project=project,
+            repos=repo,
+            highlights=highlight,
+            milestones=not no_milestones,
+            portfolio=not no_portfolio,
+            capture=capture or bool(site_url or product_url),
+            product_urls=product_url,
+            site_url=site_url,
+            github_stats=github_stats,
+            activity=not no_activity,
+            media_dir=str(media_dir) if media_dir else None,
+        )
+        config = load_config(config_file)
+        plan = Recap.model_validate(
+            analyze(request, config.runs_dir).model_dump()
+            | {
+                "mr_d": mr_d,
+                "format": format,
+                "template": template,
+                "music": None if music == "none" else music,
+                "narrator": narrate,
+                "voice": voice,
+            }
+        )
+        for note in plan.analysis_notes:
+            console.print(note, markup=False)
+        for card in cards(plan):
+            console.print(f"{card.kicker + ' · ' if card.kicker else ''}{card.headline} — {card.subline}", markup=False)
+            if narrate and card.note:
+                console.print(f"  Narrator · {card.note}", markup=False)
+            if template == "showcase" and (card.images or card.icon):
+                console.print(f"  Images · {len(card.images) + bool(card.icon)}")
+        if preview:
+            return
+        result = Service(config).run(recap_brief(plan), on_event=_printer(False))
+    except Exception as error:
+        console.print(str(error), style="red", markup=False)
+        raise typer.Exit(1) from error
+    _outcome(result)
+    if result.status != "done":
+        raise typer.Exit(1)
+
+
+@app.command()
 def run(
     brief_files: list[Path] = typer.Argument(
         ..., exists=True, dir_okay=False, help="Brief YAML files; several make one video each, in turn."

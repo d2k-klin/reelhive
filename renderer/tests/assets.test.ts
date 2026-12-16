@@ -20,6 +20,20 @@ describe('local images', () => {
     expect(result.theme?.logo).toBe(result.scenes[0].visual?.file);
     expect(original.scenes[0].visual?.file).toBe('asset.png');
   });
+  it('embeds a recap icon and gallery using the run boundary', () => {
+    const root = make();
+    writeFileSync(join(root, 'art.webp'),'pixels');
+    const original = spec('art.webp');
+    original.scenes[0].icon = 'art.webp';
+    original.scenes[0].gallery = ['art.webp'];
+    const scene = embedAssets(original,root).scenes[0];
+    expect(scene.gallery).toEqual(['data:image/webp;base64,cGl4ZWxz']);
+    expect(scene.icon).toBe(scene.gallery![0]);
+    const other = make();
+    writeFileSync(join(other, 'secret.png'),'secret');
+    original.scenes[0].gallery = [join(other,'secret.png')];
+    expect(()=>embedAssets(original,root)).toThrow(/inside the run/);
+  });
   it('rejects traversal and symlinks outside the run folder', () => {
     const root = make(); mkdirSync(join(root, 'run')); writeFileSync(join(root, 'secret.png'), 'secret');
     symlinkSync(join(root, 'secret.png'), join(root, 'run', 'link.png'));

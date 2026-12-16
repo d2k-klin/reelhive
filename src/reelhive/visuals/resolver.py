@@ -14,6 +14,7 @@ from reelhive.core.context import RunContext
 from reelhive.schemas.brief import Generate, Images
 from reelhive.schemas.scene_spec import Focus, HookScene, HookText, Theme, VisualAsset
 from reelhive.visuals import capture, clips, documents, provided
+from reelhive.visuals.palette import palette
 
 # ponytail: one floor for every format. Templates draw an image on a card, not across the frame, so a square
 # packshot is fine in 9:16; how large it is really drawn is measured by the review's sharpness gate.
@@ -117,26 +118,43 @@ def catalog(ctx: RunContext) -> list[dict[str, Any]]:
             ctx.events.emit("node.task", node="scenes", task=f"Document pages unavailable: {e}")
     if options.source in ("auto", "screenshots") and options.screenshots:
         try:
-            entries += capture.discover(options.screenshots, ctx.brief.format)
+            pages = capture.discover(options.screenshots, ctx.brief.format)
+            style_file = ctx.run_dir / "site-style.json"
+            if ctx.brief.website_style and not style_file.exists() and pages and pages[0].get("site_style"):
+                style_file.write_text(json.dumps(pages[0]["site_style"]))
+            entries += [{k: v for k, v in p.items() if k != "site_style"} for p in pages]
         except Exception as e:
             ctx.events.emit("node.task", node="scenes", task=f"Screenshot discovery unavailable: {e}")
     return entries
 
 
 def theme_for(ctx: RunContext) -> Theme:
-    theme = Theme()
-    if ctx.brief.theme == "dark":
-        theme.background, theme.surface = "#050505", "#171717"
-    for field, color in zip(("accent", "background", "text"), ctx.brief.brand.colors, strict=False):
-        setattr(theme, field, color)
+    logo = None
     if ctx.brief.brand.logo:
         source = Path(ctx.brief.brand.logo)
         with Image.open(source) as img:
             img.verify()
         dest = ctx.path("visuals", "brand" + source.suffix.lower())
         shutil.copyfile(source, dest)
-        theme.logo = str(dest.relative_to(ctx.run_dir))
-    return theme
+        logo = str(dest.relative_to(ctx.run_dir))
+    return palette(ctx.brief, ctx.run_dir, logo, [])
+
+
+def resolved_theme(ctx: RunContext) -> Theme:
+    """Use only the selected run-local visuals, including the catalog posters of selected clips."""
+    assert ctx.spec
+    media = []
+    for scene in ctx.spec.scenes:
+        visual = scene.visual
+        if not visual:
+            continue
+        if visual.media == "video":
+            entry = provided.clip(ctx.visual_catalog, scene.visual_request.clip or "")
+            if entry and entry.get("poster"):
+                media.append(local_asset(ctx.run_dir, entry["poster"]))
+        else:
+            media.append(local_asset(ctx.run_dir, visual.file))
+    return palette(ctx.brief, ctx.run_dir, ctx.spec.theme.logo, media)
 
 
 def resolve(ctx: RunContext, generator=None) -> None:
@@ -250,3 +268,5 @@ def resolve(ctx: RunContext, generator=None) -> None:
             ctx.events.emit("node.task", node="visuals", task=f"Scene {scene.index}: using text fallback")
         elif scene.visual:
             ctx.events.emit("node.task", node="visuals", task=f"Scene {scene.index}: {scene.visual.source}")
+
+    ctx.spec.theme = resolved_theme(ctx)

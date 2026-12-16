@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import re
+import shutil
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -22,7 +24,7 @@ from reelhive.graphs.production import NODES as PRODUCTION_NODES
 from reelhive.levels import LEVELS
 from reelhive.schemas.brief import Brief
 from reelhive.schemas.publish import Platform, PostCopy, PostResult, PublishJob
-from reelhive.schemas.scene_spec import SceneSpec
+from reelhive.schemas.scene_spec import SceneSpec, VisualAsset
 from reelhive.schemas.script import Script
 
 if TYPE_CHECKING:
@@ -37,6 +39,25 @@ class RunResult:
     status: str  # "done" | "stopped"
     video: Path | None = None
     report: list[str] = field(default_factory=list)
+
+
+def snapshot_visual(run_dir: Path, visual: VisualAsset) -> VisualAsset | None:
+    """Keep moved scenes safe when the resolver later writes to a numbered filename."""
+    from reelhive.visuals.resolver import local_asset
+
+    source = local_asset(run_dir, visual.file)
+    if not source.is_file():
+        return None
+    if not source.name.startswith("scene_"):
+        return visual
+    with source.open("rb") as media:
+        key = hashlib.file_digest(media, "sha256").hexdigest()
+    name = Path("visuals/clips" if visual.media == "video" else "visuals") / f"board_{key}{source.suffix}"
+    dest = local_asset(run_dir, str(name))
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, dest)
+    return visual.model_copy(update={"file": str(name)})
 
 
 def push_version(run_dir: Path, key: str, content: str, suggestion: str | None = None) -> None:
@@ -81,8 +102,8 @@ class Service:
         self.image_generator = image_generator
         self.http = http  # an httpx.Client for publishing; None makes a real one per platform
 
-    def _dependencies(self) -> None:
-        if self._models is None:
+    def _dependencies(self, *, local: bool = False) -> None:
+        if self._models is None and not local:
             from reelhive.providers.factory import build_models
 
             self._models = build_models(self.config)
@@ -96,7 +117,7 @@ class Service:
             self._renderer = render
 
     def new_run(self, brief: Brief, on_event: Callable[[Event], None] | None = None) -> RunContext:
-        self._dependencies()
+        self._dependencies(local=bool(brief.recap))
         stamp = datetime.now().strftime("%Y-%m-%dT%H-%M-%S-%f")
         run_dir = self.config.runs_dir / f"{stamp}_{_slug(brief.storyline)}"
         run_dir.mkdir(parents=True, exist_ok=False)
@@ -104,7 +125,7 @@ class Service:
         return self._context(run_dir, brief, on_event)
 
     def _context(self, run_dir: Path, brief: Brief, on_event: Callable[[Event], None] | None) -> RunContext:
-        assert self._models is not None and self._tts is not None and self._renderer is not None
+        assert self._tts is not None and self._renderer is not None
         events = EventBus(run_dir / "run.log.jsonl")
         if on_event:
             events.subscribe(on_event)
@@ -112,7 +133,7 @@ class Service:
             run_dir=run_dir,
             brief=brief,
             events=events,
-            models=self._models,
+            models=self._models or {},
             tts=self._tts,
             renderer=self._renderer,
             config=self.config,
@@ -126,6 +147,7 @@ class Service:
         """Edits invalidate every verdict and cut: check, render and review again from `critic`."""
         ctx.completed.difference_update(FINISHING)
         ctx.critic_passed = ctx.recheck_passed = ctx.story_reviewed = False
+        ctx.visual_repairs.clear()
         ctx.review_passed, ctx.review_rounds, ctx.plan_rounds, ctx.story_rounds = None, 0, 0, 0
 
     @staticmethod
@@ -141,7 +163,7 @@ class Service:
         state = {"ctx": ctx}
         task = f"Make a {ctx.brief.duration}s video for: {ctx.brief.audience}"
         try:
-            if not approved:
+            if not approved and not ctx.brief.recap:
                 self._status(ctx, "drafting")
                 await build_draft_graph().invoke_async(task, state)
                 if LEVELS[ctx.brief.level].approval_stops:
@@ -158,7 +180,13 @@ class Service:
             )
             ctx.stage = stage
             ctx.checkpoint()
-            result = await build_production_graph(stage).invoke_async(task, state)
+            if ctx.brief.recap:
+                from reelhive.graphs.recap import build_recap_graph
+
+                graph = build_recap_graph()
+            else:
+                graph = build_production_graph(stage)
+            result = await graph.invoke_async(task, state)
             if stage == "prepare":
                 self._status(ctx, "awaiting_scenes")
                 ctx.events.emit("run.paused", status="awaiting_scenes")
@@ -260,8 +288,8 @@ class Service:
         return asyncio.run(suggest(model, run_dir, kind, index, brief, script, spec, events, fresh))  # type: ignore[arg-type]
 
     def load(self, run_dir: Path, on_event: Callable[[Event], None] | None = None) -> RunContext:
-        self._dependencies()
         brief = Brief.model_validate(yaml.safe_load((run_dir / "brief.yaml").read_text()))
+        self._dependencies(local=bool(brief.recap))
         ctx = self._context(run_dir.resolve(), brief, on_event)
         if (run_dir / "checkpoint.json").exists():
             ctx.restore()
@@ -322,25 +350,55 @@ class Service:
         self._reopen_finishing(ctx)
         ctx.checkpoint()
 
-    def save_spec(self, run_dir: Path, spec: SceneSpec) -> RunResult:
+    @staticmethod
+    def validate_board(spec: SceneSpec) -> None:
+        from reelhive.nodes.timing_node import MAX_BEATS
+
+        if len(spec.scenes) > MAX_BEATS:
+            raise ValueError(f"storyboards support at most {MAX_BEATS} scenes")
+        if any(not s.narration.strip() for s in spec.scenes):
+            raise ValueError("enter narration for every scene")
+
+    def save_spec(self, run_dir: Path, spec: SceneSpec, *, storyboard: bool = False) -> RunResult:
         self.require_status(run_dir, {"awaiting_scenes", "stopped", "done"})
         ctx = self.load(run_dir)
         assert ctx.spec
-        if len(spec.scenes) != len(ctx.spec.scenes) or [s.index for s in spec.scenes] != list(
+        originals = {s.index: s for s in ctx.spec.scenes}
+        if storyboard:
+            self.validate_board(spec)
+        elif len(spec.scenes) != len(originals) or [s.index for s in spec.scenes] != list(
             range(1, len(spec.scenes) + 1)
         ):
             raise ValueError("scene edits must preserve scene count and consecutive indices")
-        for scene, old in zip(spec.scenes, ctx.spec.scenes, strict=True):
-            # Asset paths and audio come from the resolver, never the editor.
-            same_visual = scene.visual_request == old.visual_request
-            scene.visual = old.visual if same_visual else None
-            scene.audio = old.audio
-            scene.image_approved = scene.image_approved if same_visual else False
+        # In a storyboard the incoming index identifies the original scene, including copies.
+        # Unknown indices are new scenes. Only the server assigns output positions and files.
+        snapshots: dict[int, VisualAsset | None] = {}
+        for position, scene in enumerate(spec.scenes, 1):
+            old = originals.get(scene.index)
+            scene.visual = old.visual if old and scene.visual_request == old.visual_request else None
+            if storyboard and scene.visual:
+                if scene.index not in snapshots:
+                    snapshots[scene.index] = snapshot_visual(run_dir, scene.visual)
+                scene.visual = snapshots[scene.index]
+            scene.image_approved = bool(scene.visual and scene.image_approved)
+            scene.audio = None
+            scene.index = position
+        if storyboard:
+            for cache in (ctx.narrated, ctx.voiced, ctx.words):
+                for index in list(cache):
+                    if index > len(spec.scenes):
+                        del cache[index]
         ctx.spec.scenes = spec.scenes
         if spec.intro and ctx.spec.intro:  # only the words are editable; address and length are set by code
             ctx.spec.intro.title, ctx.spec.intro.tagline = spec.intro.title, spec.intro.tagline
         ctx.spec.music_volume = spec.music_volume
         self.refresh_scenes(ctx)
+        if storyboard:
+            # Regeneration history is positional. Never undo onto an unrelated scene.
+            archive = run_dir / "versions" / datetime.now().strftime("board_%Y%m%d_%H%M%S_%f")
+            for folder in (run_dir / "versions").glob("scene_*"):
+                archive.mkdir(exist_ok=True)
+                folder.rename(archive / folder.name)
         self._status(ctx, "awaiting_scenes")
         ctx.events.emit("spec.edited", scenes=[s.index for s in spec.scenes])
         return RunResult(run_dir, "awaiting_scenes")
@@ -422,11 +480,15 @@ class Service:
         scene = next((s for s in spec.scenes if s.index == index), None)
         if scene is None:
             raise ValueError(f"scene {index} does not exist (1-{len(spec.scenes)})")
+        previous = (
+            spec.scenes[index - 2].visual if index > 1 and not (spec.intro and spec.intro_at == index - 1) else None
+        )
         length = scene.duration or 4.0
         one = spec.model_copy(
             update={
                 "scenes": [scene.model_copy(update={"index": 1, "start": 0.0, "duration": length})],
                 "duration": length,
+                "preview_context": previous.file if previous and previous.media == "image" else None,
                 "credit": None,
                 "intro": None,
                 "intro_at": 0,
@@ -463,6 +525,7 @@ class Service:
 
         run_dir = run_dir.resolve()
         self.require_status(run_dir, {"done"})
+        self._dependencies()
         ctx = self.load(run_dir, on_event)
         previous = self.publish_job(run_dir)
         if previous and previous.status == "publishing":

@@ -102,8 +102,11 @@ describe('brief progressive disclosure',()=>{
   expect(screen.queryByLabelText('Accent',{selector:'input[type=color]'})).toBeNull();
   expect(screen.getByLabelText('Upload logo')).toBeTruthy();
   fireEvent.change(screen.getByLabelText('Theme'),{target:{value:'brand'}});
+  const draftColors=()=>JSON.parse(localStorage.getItem('reelhive-draft')!).brand.colors;
+  expect(draftColors()).toEqual(['#bafa42','#111312','#f5f3eb']);
   fireEvent.change(screen.getByLabelText('Accent',{selector:'input[type=color]'}),{target:{value:'#ff8800'}});
   fireEvent.change(screen.getByLabelText('Theme'),{target:{value:'default'}});
+  expect(draftColors()).toEqual([]);
   expect(screen.queryByLabelText('Accent',{selector:'input[type=color]'})).toBeNull();
   fireEvent.change(screen.getByLabelText('Theme'),{target:{value:'brand'}});
   expect((screen.getByLabelText('Accent',{selector:'input[type=color]'}) as HTMLInputElement).value).toBe('#ff8800');
