@@ -23,6 +23,7 @@ from reelhive.core.workspace import RunView, Workspace
 from reelhive.publish.http import PublishError
 from reelhive.schemas.brief import Brief, Screenshots
 from reelhive.schemas.publish import Platform, PostCopy, PublishJob
+from reelhive.schemas.recap import Recap, RecapRequest
 from reelhive.schemas.scene_spec import SceneSpec
 from reelhive.schemas.script import Script
 from reelhive.schemas.voice import Voice
@@ -228,6 +229,18 @@ def create_app(
     @app.post("/api/briefs/export")
     def export_brief(brief: Brief):
         return Response(yaml.safe_dump(brief.model_dump(mode="json"), sort_keys=False), media_type="application/yaml")
+
+    @app.post("/api/recaps/analyze")
+    def analyze_recap(value: RecapRequest) -> Recap:
+        from reelhive.core.recap import analyze
+
+        return analyze(value)
+
+    @app.post("/api/recaps", response_model=RunView)
+    def create_recap(value: Recap):
+        from reelhive.nodes.recap_node import recap_brief
+
+        return ws.create(recap_brief(value))
 
     @app.post("/api/runs", response_model=RunView)
     def create_run(value: CreateRun):

@@ -1,0 +1,23 @@
+.recap-layout {display:grid; grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr); gap:clamp(20px,4vw,60px); align-items:start}
+.recap-layout fieldset {border:1px solid var(--line); background:var(--surface); padding:clamp(15px,2.4vw,32px); margin:0; border-radius:14px; min-width:0; display:grid; gap:18px}
+.recap-layout fieldset .field,.recap-layout fieldset p {margin:0}
+.recap-layout fieldset small,.recap-layout aside p {line-height:1.55; color:var(--muted)}
+.recap-layout aside {position:sticky; top:20px; min-width:0}
+.recap-layout aside h2 {margin:22px 0 0}
+.recap-cover {position:relative; isolation:isolate; overflow:hidden; background:#201049; color:#fff8ee; border-radius:14px; aspect-ratio:4/5; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; container-type:inline-size}
+.recap-cover span {font:700 3cqw 'Space Mono',monospace; letter-spacing:.14em; margin-bottom:5cqw}
+.recap-cover strong {color:#dcff53; font-size:32cqw; letter-spacing:-.06em; line-height:1}
+.recap-cover b {font-size:6cqw; max-width:80%; overflow-wrap:anywhere; margin-top:3cqw}
+.recap-cover::before,.recap-cover::after {content:""; position:absolute; width:68%; aspect-ratio:1; border-radius:50%; background:repeating-conic-gradient(#ff719b 0deg 12deg, transparent 12deg 24deg); top:-27%; left:-31%; z-index:-1}
+.recap-cover::after {inset:auto -29% -28% auto; background:repeating-conic-gradient(#dcff53 0deg 9deg, transparent 9deg 18deg)}
+.recap-item {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:7px; align-items:center; border-top:1px solid var(--line); padding-top:10px}
+.recap-item :is(input,textarea,small) {grid-column:1/-1}
+.recap-item input {font-weight:700}
+@media(max-width:850px) {
+  .recap-layout {grid-template-columns:minmax(0,1fr)}
+  .recap-layout aside {position:static; max-width:360px}
+}
+@media(max-width:470px) {
+  .app .sidebar nav a {padding:8px; gap:0}
+  .sidebar .version {display:none}
+}

@@ -87,6 +87,50 @@ def _printer(verbose: bool):
 
 
 @app.command()
+def recap(
+    repo: list[str] = typer.Option([], "--repo", help="Local Git checkout or public GitHub URL. Repeat for more."),
+    highlight: list[str] = typer.Option([], "--highlight", help="Personal win, up to 80 characters. Repeat for more."),
+    project: str | None = typer.Option(None, "--project"),
+    year: int | None = typer.Option(None, "--year"),
+    format: str = typer.Option("9:16", "--format", help="9:16, 16:9 or 1:1."),
+    mr_d: bool = typer.Option(False, "--mr-d", help="Include the Mr.D credit."),
+    no_portfolio: bool = typer.Option(False, "--no-portfolio", help="Skip site catalogs and publications."),
+    no_milestones: bool = typer.Option(False, "--no-milestones", help="Omit commit subjects."),
+    preview: bool = typer.Option(False, "--preview", help="Print all cards without rendering."),
+    config_file: Path = typer.Option(None, "--config", exists=True, dir_okay=False),
+):
+    """Celebrate a year of achievements with music and animated highlights."""
+    from datetime import UTC, datetime
+
+    from reelhive.core.recap import analyze
+    from reelhive.core.service import Service
+    from reelhive.nodes.recap_node import cards, recap_brief
+    from reelhive.schemas.recap import Recap, RecapRequest
+
+    try:
+        request = RecapRequest(
+            year=year if year is not None else datetime.now(UTC).year,
+            project=project,
+            repos=repo,
+            highlights=highlight,
+            milestones=not no_milestones,
+            portfolio=not no_portfolio,
+        )
+        plan = Recap.model_validate(analyze(request).model_dump() | {"mr_d": mr_d, "format": format})
+        for card in cards(plan):
+            console.print(f"{card.kicker + ' · ' if card.kicker else ''}{card.headline} — {card.subline}", markup=False)
+        if preview:
+            return
+        result = Service(load_config(config_file)).run(recap_brief(plan), on_event=_printer(False))
+    except Exception as error:
+        console.print(str(error), style="red", markup=False)
+        raise typer.Exit(1) from error
+    _outcome(result)
+    if result.status != "done":
+        raise typer.Exit(1)
+
+
+@app.command()
 def run(
     brief_files: list[Path] = typer.Argument(
         ..., exists=True, dir_okay=False, help="Brief YAML files; several make one video each, in turn."

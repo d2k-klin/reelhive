@@ -131,7 +131,7 @@ class Workspace:
             brief=brief,
             script=read("script.json", Script),
             spec=read("spec.json", SceneSpec),
-            provider=config.provider,
+            provider="local" if brief.recap else config.provider,
             report=state.get("report", []),
             queue_position=position,
             video=(path / "video.mp4").exists(),
@@ -216,6 +216,10 @@ class Workspace:
         path = self.path(run_id)
         Service.require_status(path, {"editing"})
         (path / "brief.yaml").write_text(yaml.safe_dump(brief.model_dump(mode="json"), sort_keys=False))
+        if brief.recap:
+            service = self.service(run_id)
+            self.submit(run_id, lambda: asyncio.run(service.run_async(service.load(path))))
+            return
         self._write_status(path, "drafting")
 
         def draft():

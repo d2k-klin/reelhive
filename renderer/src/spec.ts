@@ -30,6 +30,8 @@ export interface Visual {
 export type ShotLayout = 'center' | 'split-left' | 'split-right';
 
 export interface SceneSpec {
+  kicker?: string | null;
+  monthly?: number[] | null;
   index: number;
   template: Template;
   start: number;
@@ -78,6 +80,7 @@ export interface Intro {
 }
 
 export interface Spec {
+  recap_year?: number | null;
   version: number;
   preview_context?: string | null;
   theme?: {logo?: string | null; [key: string]: string | number | null | undefined};

@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from reelhive.schemas.recap import Recap
 from reelhive.schemas.scene_spec import Direction, IntroText, Scene
 from reelhive.schemas.voice import Voice
 
@@ -96,6 +97,16 @@ class Visuals(Options):
 
 
 class Brief(Options):
+    recap: Recap | None = None
+
+    @model_validator(mode="after")
+    def recap_settings(self) -> Brief:
+        if self.recap and (
+            self.frame_review or self.narration or self.level != "low" or self.format != self.recap.format
+        ):
+            raise ValueError("Recaps use local review, music only, low level and the planned format.")
+        return self
+
     level: Literal["low", "medium", "high"] = Field(
         "low", description="Customization level: low = agents decide most, high = you direct every scene"
     )

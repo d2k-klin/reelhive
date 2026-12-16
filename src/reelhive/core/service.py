@@ -102,8 +102,8 @@ class Service:
         self.image_generator = image_generator
         self.http = http  # an httpx.Client for publishing; None makes a real one per platform
 
-    def _dependencies(self) -> None:
-        if self._models is None:
+    def _dependencies(self, *, local: bool = False) -> None:
+        if self._models is None and not local:
             from reelhive.providers.factory import build_models
 
             self._models = build_models(self.config)
@@ -117,7 +117,7 @@ class Service:
             self._renderer = render
 
     def new_run(self, brief: Brief, on_event: Callable[[Event], None] | None = None) -> RunContext:
-        self._dependencies()
+        self._dependencies(local=bool(brief.recap))
         stamp = datetime.now().strftime("%Y-%m-%dT%H-%M-%S-%f")
         run_dir = self.config.runs_dir / f"{stamp}_{_slug(brief.storyline)}"
         run_dir.mkdir(parents=True, exist_ok=False)
@@ -125,7 +125,7 @@ class Service:
         return self._context(run_dir, brief, on_event)
 
     def _context(self, run_dir: Path, brief: Brief, on_event: Callable[[Event], None] | None) -> RunContext:
-        assert self._models is not None and self._tts is not None and self._renderer is not None
+        assert self._tts is not None and self._renderer is not None
         events = EventBus(run_dir / "run.log.jsonl")
         if on_event:
             events.subscribe(on_event)
@@ -133,7 +133,7 @@ class Service:
             run_dir=run_dir,
             brief=brief,
             events=events,
-            models=self._models,
+            models=self._models or {},
             tts=self._tts,
             renderer=self._renderer,
             config=self.config,
@@ -163,7 +163,7 @@ class Service:
         state = {"ctx": ctx}
         task = f"Make a {ctx.brief.duration}s video for: {ctx.brief.audience}"
         try:
-            if not approved:
+            if not approved and not ctx.brief.recap:
                 self._status(ctx, "drafting")
                 await build_draft_graph().invoke_async(task, state)
                 if LEVELS[ctx.brief.level].approval_stops:
@@ -180,7 +180,13 @@ class Service:
             )
             ctx.stage = stage
             ctx.checkpoint()
-            result = await build_production_graph(stage).invoke_async(task, state)
+            if ctx.brief.recap:
+                from reelhive.graphs.recap import build_recap_graph
+
+                graph = build_recap_graph()
+            else:
+                graph = build_production_graph(stage)
+            result = await graph.invoke_async(task, state)
             if stage == "prepare":
                 self._status(ctx, "awaiting_scenes")
                 ctx.events.emit("run.paused", status="awaiting_scenes")
@@ -282,8 +288,8 @@ class Service:
         return asyncio.run(suggest(model, run_dir, kind, index, brief, script, spec, events, fresh))  # type: ignore[arg-type]
 
     def load(self, run_dir: Path, on_event: Callable[[Event], None] | None = None) -> RunContext:
-        self._dependencies()
         brief = Brief.model_validate(yaml.safe_load((run_dir / "brief.yaml").read_text()))
+        self._dependencies(local=bool(brief.recap))
         ctx = self._context(run_dir.resolve(), brief, on_event)
         if (run_dir / "checkpoint.json").exists():
             ctx.restore()
@@ -519,6 +525,7 @@ class Service:
 
         run_dir = run_dir.resolve()
         self.require_status(run_dir, {"done"})
+        self._dependencies()
         ctx = self.load(run_dir, on_event)
         previous = self.publish_job(run_dir)
         if previous and previous.status == "publishing":

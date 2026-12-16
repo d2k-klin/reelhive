@@ -25,6 +25,8 @@ def cut_brief(
 ) -> Brief:
     """The parent's brief aimed at the new target (validated like any brief). Scenes written for the parent are
     dropped: they were timed for it."""
+    if parent.recap:
+        raise ValueError("Open Year in Review to export this recap in another format.")
     data = parent.model_dump(mode="json") | {"scenes": None}
     if platform:
         data |= {**PLATFORM_DEFAULTS, "platform": platform, "duration": min(parent.duration, SOCIAL_SECONDS)}

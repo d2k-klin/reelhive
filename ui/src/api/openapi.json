@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.14.0"
+    "version": "0.15.0"
   },
   "paths": {
     "/api/health": {
@@ -388,6 +388,82 @@
             "content": {
               "application/json": {
                 "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recaps/analyze": {
+      "post": {
+        "summary": "Analyze Recap",
+        "operationId": "analyze_recap_api_recaps_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recap"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recaps": {
+      "post": {
+        "summary": "Create Recap",
+        "operationId": "create_recap_api_recaps_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recap"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunView"
+                }
               }
             }
           },
@@ -1827,6 +1903,16 @@
       },
       "Brief": {
         "properties": {
+          "recap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recap"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "level": {
             "type": "string",
             "enum": [
@@ -3369,6 +3455,35 @@
             "title": "Duration",
             "default": 0.0
           },
+          "kicker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kicker"
+          },
+          "monthly": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer",
+                  "minimum": 0.0
+                },
+                "type": "array",
+                "maxItems": 12,
+                "minItems": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly"
+          },
           "template": {
             "type": "string",
             "const": "hook",
@@ -3851,6 +3966,58 @@
           "url"
         ],
         "title": "LoginRequest"
+      },
+      "Moment": {
+        "properties": {
+          "kicker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kicker"
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Headline"
+          },
+          "subline": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Subline"
+          },
+          "monthly": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer",
+                  "minimum": 0.0
+                },
+                "type": "array",
+                "maxItems": 12,
+                "minItems": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly"
+          }
+        },
+        "type": "object",
+        "required": [
+          "headline",
+          "subline"
+        ],
+        "title": "Moment"
       },
       "Motion": {
         "properties": {
@@ -4764,6 +4931,109 @@
         "title": "Publishing",
         "description": "Where and how videos are published. Client ids and secrets come from environment variables only."
       },
+      "Recap": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 9998.0,
+            "minimum": 1971.0,
+            "title": "Year"
+          },
+          "project": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Project"
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/Moment"
+            },
+            "type": "array",
+            "maxItems": 26,
+            "minItems": 1,
+            "title": "Moments"
+          },
+          "mr_d": {
+            "type": "boolean",
+            "title": "Mr D",
+            "default": false
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "9:16",
+              "16:9",
+              "1:1"
+            ],
+            "title": "Format",
+            "default": "9:16"
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "project",
+          "moments"
+        ],
+        "title": "Recap"
+      },
+      "RecapRequest": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 9998.0,
+            "minimum": 1971.0,
+            "title": "Year"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "repos": {
+            "items": {
+              "type": "string",
+              "maxLength": 512,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Repos"
+          },
+          "highlights": {
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Highlights"
+          },
+          "milestones": {
+            "type": "boolean",
+            "title": "Milestones",
+            "default": true
+          },
+          "portfolio": {
+            "type": "boolean",
+            "title": "Portfolio",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RecapRequest"
+      },
       "ReviewScene": {
         "properties": {
           "index": {
@@ -5099,6 +5369,17 @@
       },
       "SceneSpec": {
         "properties": {
+          "recap_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recap Year"
+          },
           "version": {
             "type": "integer",
             "title": "Version",

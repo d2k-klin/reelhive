@@ -172,13 +172,19 @@ def mix(run_dir: Path, spec: SceneSpec, narration: bool = True) -> Path:
 
 
 def mux_args(
-    video: Path, audio: Path, out: Path, subtitles: Path | None = None, duration: float | None = None
+    video: Path,
+    audio: Path,
+    out: Path,
+    subtitles: Path | None = None,
+    duration: float | None = None,
+    *,
+    credit: bool = True,
 ) -> list[str]:
     """The reviewed cut, the mix and, when given, a soft (selectable) English subtitle track.
 
     The length is the spec's `duration` when given. `-shortest` alone would count the subtitle stream too, which
     ends with the last spoken word, and cut the closing frame and the credit."""
-    # The metadata tag is always written, even with the visible credit off (plan §3.7).
+    # Year in Review creators can opt out of both the visible and metadata credits.
     inputs = ["-i", str(video), "-i", str(audio)]
     maps = ["-map", "0:v", "-map", "1:a"]
     if subtitles:
@@ -196,14 +202,21 @@ def mux_args(
         *(["-t", f"{duration:.3f}"] if duration else ["-shortest"]),
         "-movflags",
         "+faststart",
-        "-metadata",
-        f"comment={CREDIT_TEXT}",
+        *(["-metadata", f"comment={CREDIT_TEXT}"] if credit else []),
         str(out),
     ]
 
 
-def mux(video: Path, audio: Path, out: Path, subtitles: Path | None = None, duration: float | None = None) -> Path:
-    _run(mux_args(video, audio, out, subtitles, duration))
+def mux(
+    video: Path,
+    audio: Path,
+    out: Path,
+    subtitles: Path | None = None,
+    duration: float | None = None,
+    *,
+    credit: bool = True,
+) -> Path:
+    _run(mux_args(video, audio, out, subtitles, duration, credit=credit))
     return out
 
 

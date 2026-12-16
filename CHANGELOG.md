@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-16
+
+### Added
+- Create a **Year in Review** video in Studio or with `reelhive recap`. Combine local Git projects, public GitHub histories and personal highlights, or start with highlights alone.
+- Discover apps, games, tools and dated publications in supported local sites. Review milestones, monthly charts and year-over-year activity before rendering.
+- Export a music-led recap in portrait, landscape or square with an optional Mr.D end credit. No AI key is required.
+
 ## [0.14.0] - 2026-12-12
 
 ### Added

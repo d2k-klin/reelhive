@@ -1,6 +1,112 @@
 {
   "additionalProperties": false,
   "properties": {
+    "recap": {
+      "anyOf": [
+        {
+          "properties": {
+            "year": {
+              "maximum": 9998,
+              "minimum": 1971,
+              "title": "Year",
+              "type": "integer"
+            },
+            "project": {
+              "maxLength": 40,
+              "minLength": 1,
+              "title": "Project",
+              "type": "string"
+            },
+            "moments": {
+              "items": {
+                "properties": {
+                  "kicker": {
+                    "anyOf": [
+                      {
+                        "maxLength": 40,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Kicker"
+                  },
+                  "headline": {
+                    "maxLength": 40,
+                    "minLength": 1,
+                    "title": "Headline",
+                    "type": "string"
+                  },
+                  "subline": {
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "title": "Subline",
+                    "type": "string"
+                  },
+                  "monthly": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "maxItems": 12,
+                        "minItems": 12,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Monthly"
+                  }
+                },
+                "required": [
+                  "headline",
+                  "subline"
+                ],
+                "title": "Moment",
+                "type": "object"
+              },
+              "maxItems": 26,
+              "minItems": 1,
+              "title": "Moments",
+              "type": "array"
+            },
+            "mr_d": {
+              "default": false,
+              "title": "Mr D",
+              "type": "boolean"
+            },
+            "format": {
+              "default": "9:16",
+              "enum": [
+                "9:16",
+                "16:9",
+                "1:1"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          "required": [
+            "year",
+            "project",
+            "moments"
+          ],
+          "title": "Recap",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "level": {
       "default": "low",
       "description": "Customization level: low = agents decide most, high = you direct every scene",
@@ -1008,6 +1114,37 @@
                     "default": 0.0,
                     "title": "Duration",
                     "type": "number"
+                  },
+                  "kicker": {
+                    "anyOf": [
+                      {
+                        "maxLength": 40,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Kicker"
+                  },
+                  "monthly": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "maxItems": 12,
+                        "minItems": 12,
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "title": "Monthly"
                   },
                   "template": {
                     "const": "hook",

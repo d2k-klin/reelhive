@@ -226,6 +226,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recaps/analyze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Analyze Recap */
+        post: operations["analyze_recap_api_recaps_analyze_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Recap */
+        post: operations["create_recap_api_recaps_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/runs": {
         parameters: {
             query?: never;
@@ -783,6 +817,7 @@ export interface components {
         };
         /** Brief */
         Brief: {
+            recap?: components["schemas"]["Recap"] | null;
             /**
              * Level
              * @description Customization level: low = agents decide most, high = you direct every scene
@@ -1502,6 +1537,10 @@ export interface components {
              * @default 0
              */
             duration: number;
+            /** Kicker */
+            kicker?: string | null;
+            /** Monthly */
+            monthly?: number[] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1728,6 +1767,17 @@ export interface components {
             run_id: string;
             /** Url */
             url: string;
+        };
+        /** Moment */
+        Moment: {
+            /** Kicker */
+            kicker?: string | null;
+            /** Headline */
+            headline: string;
+            /** Subline */
+            subline: string;
+            /** Monthly */
+            monthly?: number[] | null;
         };
         /**
          * Motion
@@ -2178,6 +2228,47 @@ export interface components {
              */
             instagram: components["schemas"]["InstagramSettings"];
         };
+        /** Recap */
+        Recap: {
+            /** Year */
+            year: number;
+            /** Project */
+            project: string;
+            /** Moments */
+            moments: components["schemas"]["Moment"][];
+            /**
+             * Mr D
+             * @default false
+             */
+            mr_d: boolean;
+            /**
+             * Format
+             * @default 9:16
+             * @enum {string}
+             */
+            format: "9:16" | "16:9" | "1:1";
+        };
+        /** RecapRequest */
+        RecapRequest: {
+            /** Year */
+            year?: number;
+            /** Project */
+            project?: string | null;
+            /** Repos */
+            repos?: string[];
+            /** Highlights */
+            highlights?: string[];
+            /**
+             * Milestones
+             * @default true
+             */
+            milestones: boolean;
+            /**
+             * Portfolio
+             * @default true
+             */
+            portfolio: boolean;
+        };
         /** ReviewScene */
         ReviewScene: {
             /** Index */
@@ -2342,6 +2433,8 @@ export interface components {
         };
         /** SceneSpec */
         SceneSpec: {
+            /** Recap Year */
+            recap_year?: number | null;
             /**
              * Version
              * @default 2
@@ -3318,6 +3411,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analyze_recap_api_recaps_analyze_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecapRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recap"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_recap_api_recaps_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Recap"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunView"];
                 };
             };
             /** @description Validation Error */

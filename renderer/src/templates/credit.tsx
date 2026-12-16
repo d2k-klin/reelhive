@@ -15,9 +15,10 @@ function label(size: number, opacity: number) {
 }
 
 /** `end` mode: a short card after the closing scene, small text at the bottom. */
-export function* creditEnd(view: View2D, credit: Credit, safe: SafeArea) {
-  const node = label(view.width() * 0.016, 0);
-  node.y(view.height() * (0.5 - safe.bottom - 0.06));
+export function* creditEnd(view: View2D, credit: Credit, safe: SafeArea, recap = false) {
+  const size = recap ? Math.min(view.width(), view.height()) * .025 : view.width() * .016;
+  const node = label(size, 0);
+  node.y(view.height() * (0.5 - safe.bottom - (recap ? .04 : .06)));
   view.add(node);
   yield* node.opacity(1, 0.3, easeOutCubic);
   yield* waitFor(Math.max(0, credit.duration - 0.3));

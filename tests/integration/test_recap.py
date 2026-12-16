@@ -1,0 +1,196 @@
+"""Year in Review uses real Git and the local production path without a provider."""
+
+import json
+import os
+import subprocess
+from datetime import UTC, datetime
+
+import httpx
+import pytest
+from conftest import stub_renderer
+from fastapi.testclient import TestClient
+from typer.testing import CliRunner
+
+from reelhive.audio.mixer import probe
+from reelhive.cli import app
+from reelhive.core.recap import analyze
+from reelhive.core.service import Service
+from reelhive.core.workspace import Workspace
+from reelhive.nodes.recap_node import cards, recap_brief
+from reelhive.schemas.recap import RecapRequest
+from reelhive.schemas.scene_spec import CREDIT_TEXT
+from reelhive.server.app import create_app
+
+
+def git(path, *args, day="2023-02-01"):
+    stamp = f"{day}T12:00:00Z"
+    subprocess.run(
+        ["git", "-C", str(path), *args],
+        check=True,
+        env={
+            **os.environ,
+            "GIT_AUTHOR_NAME": "Example",
+            "GIT_COMMITTER_NAME": "Example",
+            "GIT_AUTHOR_EMAIL": "example@example.org",
+            "GIT_COMMITTER_EMAIL": "example@example.org",
+            "GIT_AUTHOR_DATE": stamp,
+            "GIT_COMMITTER_DATE": stamp,
+        },
+    )
+
+
+def commit(path, message, day):
+    git(path, "add", ".")
+    git(path, "commit", "--allow-empty", "-qm", message, day=day)
+
+
+def test_combined_history_year_boundaries_and_shared_commits(tmp_path):
+    a = tmp_path / "one"
+    b = tmp_path / "two"
+    a.mkdir()
+    git(a, "init", "-q")
+    commit(a, "Initial", "2022-12-31")
+    commit(a, "feat: add offline mode", "2023-01-01")
+    git(tmp_path, "clone", "-q", str(a), str(b))
+    commit(a, "Add secret key", "2023-12-31")
+    commit(a, "Add future", "2024-01-01")
+    commit(b, "Ship new docs", "2023-12-31")
+    plan = analyze(RecapRequest(year=2023, repos=[str(a), str(b), str(a)], highlights=["We met in person"]))
+    assert [m.headline for m in plan.moments[:3]] == ["3", "+200%", "December"]
+    assert plan.moments[0].subline == "commits across 2 active days"
+    assert plan.moments[2].monthly == [1] + [0] * 10 + [2]
+    assert [m.subline for m in plan.moments[3:]] == ["Added offline mode", "Shipped new docs", "We met in person"]
+    assert str(tmp_path) not in plan.model_dump_json()
+    assert "example.org" not in plan.model_dump_json()
+
+
+def test_portfolio_uses_year_end_snapshot_and_publication_dates(tmp_path):
+    git(tmp_path, "init", "-q")
+    (tmp_path / "index.html").write_text("""
+        <section id="apps"><article><h3>Atlas</h3></article></section>
+        <section id="games"><h3>Island</h3></section>
+        <section id="open-source"><h3>Wind</h3><h3>Sun</h3></section>
+        <a href="/news-weekly/">News Weekly</a>""")
+    posts = tmp_path / "content/blog"
+    posts.mkdir(parents=True)
+    for name in ["blog", "journal", "weekly", "_template", "draft", "future"]:
+        (posts / f"{name}.html").write_text(f"""---
+title: A day: in the life
+publication: {name if name in ("journal", "weekly") else "blog"}
+draft: {"true" if name == "draft" else "false"}
+date: {"2024" if name == "future" else "2023"}-01-01
+---
+""")
+    (posts / "spring.md").write_text("---\ntitle: Spring edition\ndate: 2023-04-04\npublication: journal\n---")
+    (posts / "link.html").symlink_to(posts / "blog.html")
+    for day in range(1, 11):
+        commit(tmp_path, "Add content", f"2023-02-{day:02d}")
+    (tmp_path / "index.html").write_text("<section id='apps'><h3>Next year</h3></section>")
+    commit(tmp_path, "New year", "2024-02-01")
+    plan = analyze(RecapRequest(year=2023, repos=[str(tmp_path)]))
+    assert [m.headline for m in plan.moments[:6]] == [
+        "1 app",
+        "1 game",
+        "2 open-source tools",
+        "1 blog article",
+        "2 journal posts",
+        "1 weekly issue",
+    ]
+    assert plan.moments[0].subline == "Atlas"
+    assert plan.moments[3].subline == "A day: in the life"
+    assert plan.moments[5].kicker == "News Weekly"
+    assert plan.moments[6].monthly == [3, 3, 3] + [4] * 9
+    assert plan.moments[8].subline == "commits by Feb 10"
+    assert not any("%" in m.headline for m in plan.moments)
+    assert analyze(RecapRequest(year=2023, repos=[str(tmp_path)], portfolio=False)).moments[0].headline == "10"
+
+
+def test_public_history_pagination_and_failure(monkeypatch):
+    def get(client, url, params):
+        assert url == "https://api.github.com/repos/team/project/commits"
+        page = params["page"]
+        row = {
+            "sha": str(page),
+            "commit": {"committer": {"date": "2023-10-12T10:00:00Z"}, "message": "Add public docs"},
+        }
+        return httpx.Response(
+            200,
+            request=httpx.Request("GET", url),
+            json=[row],
+            headers={"Link": '<https://example.com/>; rel="next"'} if page == 1 else {},
+        )
+
+    monkeypatch.setattr(httpx.Client, "get", get)
+    request = RecapRequest(repos=["https://github.com/team/project.git"], year=2023, milestones=False)
+    assert [m.headline for m in analyze(request).moments] == ["2"]
+    monkeypatch.setattr(
+        httpx.Client,
+        "get",
+        lambda *a, **kw: httpx.Response(403, request=httpx.Request("GET", "https://api.github.com")),
+    )
+    with pytest.raises(ValueError, match="GitHub could not"):
+        analyze(request)
+
+
+def test_notes_only_cli_and_invalid_sources(tmp_path):
+    result = CliRunner().invoke(
+        app, ["recap", "--year", "2023", "--preview", "--highlight", "First demo", "--highlight", "First sale"]
+    )
+    assert result.exit_code == 0
+    assert "First demo" in result.stdout and "First sale" in result.stdout and "2024" in result.stdout
+    assert "commit" not in result.stdout
+    with pytest.raises(ValueError, match="at least one"):
+        RecapRequest()
+    with pytest.raises(ValueError, match="past year"):
+        RecapRequest(year=datetime.now(UTC).year + 1, highlights=["future"])
+    for repo in [str(tmp_path), "https://example.com/team/project"]:
+        with pytest.raises(ValueError, match="Git"):
+            analyze(RecapRequest(repos=[repo]))
+    git(tmp_path, "init", "-q")
+    commit(tmp_path, "Too late", "2024-02-01")
+    with pytest.raises(ValueError, match="No commits"):
+        analyze(RecapRequest(year=2023, repos=[str(tmp_path)]))
+
+
+@pytest.mark.parametrize("credit", [True, False])
+def test_local_export_and_credit(config, monkeypatch, credit):
+    monkeypatch.delenv("REELHIVE_DISABLE_CREDIT", raising=False)
+    plan = analyze(RecapRequest(year=2023, highlights=["Launched in three countries"]))
+    plan.mr_d = credit
+    svc = Service(config, renderer=stub_renderer)
+    result = svc.run(recap_brief(plan))
+    assert result.status == "done"
+    info = probe(result.video)
+    assert info["has_audio"] and not info["has_subtitles"]
+    assert info["comment"] == (CREDIT_TEXT if credit else None)
+    ctx = svc.load(result.run_dir)
+    assert not ctx.models and bool(ctx.spec.credit) == credit
+    assert [s.text.subline for s in ctx.spec.scenes] == [c.subline for c in cards(plan)]
+    assert ctx.spec.scenes[-1].text.headline == "Cheers to 2024!"
+
+
+def test_studio_review_then_queue(config):
+    ws = Workspace(config, service_factory=lambda c: Service(c, spec_only=True))
+    with TestClient(create_app(workspace=ws, token="t"), base_url="http://127.0.0.1") as client:
+        client.headers["origin"] = "http://127.0.0.1"
+        value = {"year": 2023, "highlights": ["Draft"]}
+        assert client.post("/api/recaps/analyze", json=value).status_code == 401
+        result = client.post("/api/recaps/analyze?token=t", json=value)
+        plan = result.json()
+        assert not ws.list_runs()
+        plan["moments"][0]["subline"] = "Approved"
+        plan["format"] = "1:1"
+        view = client.post("/api/recaps?token=t", json=plan).json()
+        ws.jobs[view["id"]].result(timeout=10)
+        run = ws.details(view["id"])
+        assert run.status == "done" and run.provider == "local"
+        assert run.spec.width == run.spec.height == 1080
+        assert run.spec.scenes[1].text.subline == "Approved"
+
+
+def test_failed_layout_stops_before_master(config):
+    def broken(spec, out, on_progress):
+        out.with_name("layout.json").write_text(json.dumps({"shots": []}))
+
+    result = Service(config, renderer=broken).run(recap_brief(analyze(RecapRequest(highlights=["Milestone"]))))
+    assert result.status == "stopped" and not result.video

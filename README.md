@@ -12,6 +12,10 @@
 
 *Made with ReelHive from [assets/demo/brief.yaml](assets/demo/brief.yaml). With sound: [demo.mp4](assets/demo/demo.mp4).*
 
+## Year in Review
+
+Open **Year in Review** in Studio or run `uv run reelhive recap --repo . --highlight "Hosted our first meetup"`. Combine several projects, local site catalogs, publications and personal wins in a music-driven recap. Review the numbers and moments before rendering. [See the guide](docs/year-in-review.md).
+
 ## What ReelHive does
 
 Making a short product video usually means writing a script, recording a voice-over, grabbing screenshots, finding music and editing it all together. ReelHive does that work for you.

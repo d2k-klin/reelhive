@@ -21,12 +21,18 @@ ReelHive runs on your machine. This page lists what, if anything, leaves it, and
 | The finished video, its subtitles and the post copy | Only when you publish, and only to the platforms you approve: straight from your machine to each platform under your account ([publishing.md](publishing.md)). The copy is drafted by your agent provider from the brief and narration |
 | Publishing sign-ins (tokens) | No: kept in `~/.reelhive/accounts`, owner-only, sent only to the platform they belong to |
 
-## The ReelHive credit
+## Year in Review
 
-Every video ends with a short **Made with ReelHive by Mr.D** card (`credit: end`), or carries a small corner badge (`credit: corner`). To turn the visible credit off:
+[Recaps](year-in-review.md) analyze local Git history, committed site catalogs and dated publication files on your machine. Public GitHub URLs request commit history from GitHub. No AI provider is used to create the recap. The reviewed highlights can contain commit subjects, project names and article titles. Check them before sharing. Publishing remains a separate opt-in workflow.
+
+Year in Review defaults to no visible credit and no Mr.D metadata. Select **Include the Mr.D end credit** or use `--mr-d` to include both. The global disable switch takes precedence.
+
+## The ReelHive credit for standard videos
+
+A standard video ends with a short **Made with ReelHive by Mr.D** card (`credit: end`), or carries a small corner badge (`credit: corner`). To turn the visible credit off:
 
 ```bash
 REELHIVE_DISABLE_CREDIT=true uv run reelhive run brief.yaml
 ```
 
-An invisible MP4 metadata tag is always written.
+Standard videos always include the invisible MP4 metadata tag.
