@@ -24,4 +24,11 @@ class MasterNode(FunctionNode):
         if written:
             ctx.events.emit("node.task", node=self.name, task="Subtitles: " + ", ".join(p.name for p in written))
         silent = ctx.path("render", "silent.mp4")
-        ctx.video = mixer.mux(silent, mix, video, written[0] if written else None, duration=ctx.spec.duration)
+        ctx.video = mixer.mux(
+            silent,
+            mix,
+            video,
+            written[0] if written else None,
+            duration=ctx.spec.duration,
+            credit=not ctx.brief.recap or bool(ctx.spec.credit),
+        )

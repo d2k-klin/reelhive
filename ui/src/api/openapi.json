@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.8.0"
+    "version": "0.17.0"
   },
   "paths": {
     "/api/health": {
@@ -404,6 +404,155 @@
         }
       }
     },
+    "/api/recaps/analyze": {
+      "post": {
+        "summary": "Analyze Recap",
+        "operationId": "analyze_recap_api_recaps_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecapRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recap"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recaps/media/{key}": {
+      "get": {
+        "summary": "Recap Media",
+        "operationId": "recap_media_api_recaps_media__key__get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recaps/media": {
+      "post": {
+        "summary": "Add Recap Media",
+        "operationId": "add_recap_media_api_recaps_media_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_recap_media_api_recaps_media_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recaps": {
+      "post": {
+        "summary": "Create Recap",
+        "operationId": "create_recap_api_recaps_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recap"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/runs": {
       "get": {
         "summary": "List Runs",
@@ -770,6 +919,16 @@
             "schema": {
               "type": "string",
               "title": "Run Id"
+            }
+          },
+          {
+            "name": "storyboard",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Storyboard"
             }
           }
         ],
@@ -1758,6 +1917,20 @@
         ],
         "title": "Beat"
       },
+      "Body_add_recap_media_api_recaps_media_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_add_recap_media_api_recaps_media_post"
+      },
       "Body_upload_api_uploads_post": {
         "properties": {
           "run_id": {
@@ -1817,6 +1990,16 @@
       },
       "Brief": {
         "properties": {
+          "recap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recap"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "level": {
             "type": "string",
             "enum": [
@@ -2000,6 +2183,23 @@
             ],
             "title": "Platform",
             "description": "Made for Instagram Reels, YouTube Shorts or TikTok: a vertical, punchy, captioned cut that opens on its hook and keeps text clear of the app's buttons"
+          },
+          "directing_style": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "minimal",
+              "cinematic",
+              "saas_launch",
+              "documentary"
+            ],
+            "title": "Directing Style",
+            "default": "classic"
+          },
+          "website_style": {
+            "type": "boolean",
+            "title": "Website Style",
+            "default": true
           },
           "brand": {
             "$ref": "#/components/schemas/Brand",
@@ -2242,6 +2442,45 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -2597,6 +2836,45 @@
             "title": "Image Approved",
             "default": false
           },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -2892,6 +3170,45 @@
             "title": "Image Approved",
             "default": false
           },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -3132,6 +3449,45 @@
             "title": "Image Approved",
             "default": false
           },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -3185,6 +3541,54 @@
             "type": "number",
             "title": "Duration",
             "default": 0.0
+          },
+          "kicker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kicker"
+          },
+          "monthly": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer",
+                  "minimum": 0.0
+                },
+                "type": "array",
+                "maxItems": 12,
+                "minItems": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "gallery": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "title": "Gallery"
           },
           "template": {
             "type": "string",
@@ -3303,6 +3707,45 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -3630,6 +4073,85 @@
         ],
         "title": "LoginRequest"
       },
+      "Moment": {
+        "properties": {
+          "kicker": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kicker"
+          },
+          "headline": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Headline"
+          },
+          "subline": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Subline"
+          },
+          "monthly": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer",
+                  "minimum": 0.0
+                },
+                "type": "array",
+                "maxItems": 12,
+                "minItems": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "images": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "type": "array",
+            "maxItems": 9,
+            "title": "Images"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "headline",
+          "subline"
+        ],
+        "title": "Moment"
+      },
       "Motion": {
         "properties": {
           "enter": {
@@ -3748,6 +4270,45 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -3917,6 +4478,45 @@
             "title": "Image Approved",
             "default": false
           },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -4026,6 +4626,28 @@
         },
         "type": "object",
         "title": "PhotoText"
+      },
+      "Pointer": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "Pointer"
       },
       "PostCopy": {
         "properties": {
@@ -4197,6 +4819,45 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -4403,6 +5064,236 @@
         "title": "Publishing",
         "description": "Where and how videos are published. Client ids and secrets come from environment variables only."
       },
+      "Recap": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 9998.0,
+            "minimum": 1971.0,
+            "title": "Year"
+          },
+          "project": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Project"
+          },
+          "moments": {
+            "items": {
+              "$ref": "#/components/schemas/Moment"
+            },
+            "type": "array",
+            "maxItems": 26,
+            "minItems": 1,
+            "title": "Moments"
+          },
+          "analysis_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Analysis Notes"
+          },
+          "mr_d": {
+            "type": "boolean",
+            "title": "Mr D",
+            "default": false
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "9:16",
+              "16:9",
+              "1:1"
+            ],
+            "title": "Format",
+            "default": "9:16"
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "showcase",
+              "classic"
+            ],
+            "title": "Template",
+            "default": "classic"
+          },
+          "music": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Music",
+            "default": "another-august.mp3"
+          },
+          "narrator": {
+            "type": "boolean",
+            "title": "Narrator",
+            "default": false
+          },
+          "voice": {
+            "type": "string",
+            "enum": [
+              "af_heart",
+              "af_bella",
+              "af_nicole",
+              "am_michael",
+              "am_fenrir",
+              "am_puck",
+              "bf_emma",
+              "bf_isabella",
+              "bm_george",
+              "bm_fable"
+            ],
+            "title": "Voice",
+            "default": "af_heart"
+          },
+          "opening_note": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Opening Note",
+            "default": ""
+          },
+          "closing_note": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Closing Note",
+            "default": ""
+          },
+          "thanks": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Thanks",
+            "default": "To everyone who built, tested, read or cheered us on, thank you."
+          },
+          "toast": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Toast",
+            "default": "Here\u2019s to even bigger dreams and more wins together."
+          }
+        },
+        "type": "object",
+        "required": [
+          "year",
+          "project",
+          "moments"
+        ],
+        "title": "Recap"
+      },
+      "RecapRequest": {
+        "properties": {
+          "year": {
+            "type": "integer",
+            "maximum": 9998.0,
+            "minimum": 1971.0,
+            "title": "Year"
+          },
+          "project": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 40,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project"
+          },
+          "repos": {
+            "items": {
+              "type": "string",
+              "maxLength": 512,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Repos"
+          },
+          "highlights": {
+            "items": {
+              "type": "string",
+              "maxLength": 80,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Highlights"
+          },
+          "milestones": {
+            "type": "boolean",
+            "title": "Milestones",
+            "default": true
+          },
+          "portfolio": {
+            "type": "boolean",
+            "title": "Portfolio",
+            "default": true
+          },
+          "capture": {
+            "type": "boolean",
+            "title": "Capture",
+            "default": false
+          },
+          "site_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512,
+                "pattern": "^https://"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Url"
+          },
+          "product_urls": {
+            "items": {
+              "type": "string",
+              "maxLength": 560,
+              "pattern": "^[^=]+?=https://.+"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Product Urls"
+          },
+          "github_stats": {
+            "type": "boolean",
+            "title": "Github Stats",
+            "default": false
+          },
+          "activity": {
+            "type": "boolean",
+            "title": "Activity",
+            "default": true
+          },
+          "media_dir": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Dir"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RecapRequest"
+      },
       "ReviewScene": {
         "properties": {
           "index": {
@@ -4449,6 +5340,45 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -4699,10 +5629,41 @@
       },
       "SceneSpec": {
         "properties": {
+          "recap_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recap Year"
+          },
+          "recap_template": {
+            "type": "string",
+            "enum": [
+              "showcase",
+              "classic"
+            ],
+            "title": "Recap Template",
+            "default": "classic"
+          },
           "version": {
             "type": "integer",
             "title": "Version",
             "default": 2
+          },
+          "preview_context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview Context"
           },
           "format": {
             "type": "string",
@@ -4732,6 +5693,9 @@
           "theme": {
             "$ref": "#/components/schemas/Theme",
             "default": {
+              "directing_style": "classic",
+              "typography": "sans",
+              "heading_weight": 800,
               "background": "#0f1115",
               "surface": "#1a1d24",
               "text": "#f5f5f4",
@@ -4927,6 +5891,45 @@
             "type": "boolean",
             "title": "Image Approved",
             "default": false
+          },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
           },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
@@ -5167,6 +6170,45 @@
             "title": "Image Approved",
             "default": false
           },
+          "larger_detail": {
+            "type": "boolean",
+            "title": "Larger Detail",
+            "default": false
+          },
+          "walkthrough": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "off",
+              "point",
+              "click",
+              "scroll"
+            ],
+            "title": "Walkthrough",
+            "description": "On product stills, point at a region, simulate a click, or scroll a tall page",
+            "default": "auto"
+          },
+          "pointer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pointer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "overlay",
+              "clean"
+            ],
+            "title": "Continuity",
+            "description": "Overlay an explanation on the preceding image, or use a clean slide for a new subject",
+            "default": "auto"
+          },
           "visual_request": {
             "$ref": "#/components/schemas/VisualRequest",
             "default": {
@@ -5267,6 +6309,48 @@
       },
       "Theme": {
         "properties": {
+          "directing_style": {
+            "type": "string",
+            "enum": [
+              "classic",
+              "minimal",
+              "cinematic",
+              "saas_launch",
+              "documentary"
+            ],
+            "title": "Directing Style",
+            "default": "classic"
+          },
+          "typography": {
+            "type": "string",
+            "enum": [
+              "sans",
+              "serif",
+              "mono"
+            ],
+            "title": "Typography",
+            "default": "sans"
+          },
+          "heading_weight": {
+            "type": "integer",
+            "maximum": 850.0,
+            "minimum": 600.0,
+            "title": "Heading Weight",
+            "default": 800
+          },
+          "rounding": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.5,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rounding"
+          },
           "background": {
             "type": "string",
             "title": "Background",

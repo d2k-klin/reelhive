@@ -74,7 +74,7 @@ export const offer: Builder<SceneSpec> = function* (stage, layer, scene) {
       strike?.scale.x(0);
       return all(
         // The row arrives as one, so the old price and the new one stay side by side.
-        reveal(nodes.filter(n => n !== except), seconds, s * 0.03),
+        reveal(nodes.filter(n => n !== except), seconds, s * theme.direction.rise),
         strike ? delay(seconds * 0.6, strike.scale.x(1, seconds * 0.4, easeOutCubic)) : waitFor(0),
       );
     },

@@ -7,7 +7,8 @@ import {Circle, Img, Rect, Video} from '@revideo/2d';
 import {all, delay, easeInOutSine, easeOutCubic, type ThreadGenerator, Vector2, waitFor} from '@revideo/core';
 import type {Part} from '../measure';
 import {exactly, glide} from '../motion';
-import type {Visual} from '../spec';
+import {actionFor, pointer} from './walkthrough';
+import type {SceneSpec, Visual} from '../spec';
 import type {Stage} from '../stage';
 
 /** Drawn pixels per source pixel the camera may reach; beyond this a screenshot visibly softens. */
@@ -30,7 +31,7 @@ function closeUp(seconds: number) {
   return {establish, travel};
 }
 
-export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeight: number): Generator<any, Device> {
+export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeight: number, scene: SceneSpec): Generator<any, Device> {
   const {s, theme} = stage;
   const clip = visual.media === 'video';
   const image = clip
@@ -46,7 +47,8 @@ export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeigh
   const bar = kind === 'browser' ? s * 0.038 : 0;
   const radius = kind === 'phone' ? s * 0.05 : s * 0.016;
   // Screenshots keep the capture viewport's shape (and scroll inside it); other images keep their own.
-  const aspect = screenshot ? (kind === 'phone' ? 9 / 19.5 : stage.w / stage.h) : natural.x / natural.y;
+  const scrolling = !clip && scene.walkthrough === 'scroll' && natural.y / natural.x > stage.h / stage.w;
+  const aspect = screenshot || scrolling ? (kind === 'phone' ? 9 / 19.5 : stage.w / stage.h) : natural.x / natural.y;
   const screenWidth = Math.min(maxWidth - 2 * pad, (maxHeight - 2 * pad - bar) * aspect);
   const screenHeight = screenWidth / aspect;
   const frameWidth = screenWidth + 2 * pad, frameHeight = screenHeight + 2 * pad + bar;
@@ -74,11 +76,16 @@ export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeigh
   const base = screenshot ? screenWidth / natural.x : Math.max(screenWidth / natural.x, screenHeight / natural.y);
   const size = natural.scale(base);
   image.size(size);
-  image.y(screenshot ? (size.y - screenHeight) / 2 : 0);
+  image.y(screenshot || scrolling ? (size.y - screenHeight) / 2 : 0);
   screen.add(image);
   const ceiling = Math.max(1, MAX_SHARPNESS / base);
 
-  const focus = visual.focus;
+  const action = actionFor(scene, visual);
+  const scroll = !clip && scene.walkthrough === 'scroll';
+  const focus = scroll ? null : scene.pointer && action ? {
+    x: Math.min(0.72, Math.max(0, action.x - 0.14)), y: Math.min(0.88, Math.max(0, action.y - 0.06)),
+    width: 0.28, height: 0.12,
+  } : visual.focus;
   let closest = 1;
   let move: (seconds: number) => ThreadGenerator;
   if (focus) {
@@ -94,20 +101,41 @@ export function* device(stage: Stage, visual: Visual, maxWidth: number, maxHeigh
       x: centre.x, y: centre.y, width: focus.width * size.x * 1.08, height: focus.height * size.y * 1.08,
       radius: (s * 0.01) / closest, stroke: theme.accent, lineWidth: (s * 0.005) / closest, opacity: 0,
     });
+    // Four non-overlapping strips isolate the subject without changing a pixel inside it.
+    const shade = new Rect({opacity: 0});
+    const left = size.x * focus.x, top = size.y * focus.y;
+    const width = size.x * focus.width, height = size.y * focus.height;
+    const strip = (x: number, y: number, w: number, h: number) => {
+      if (w > 0 && h > 0) shade.add(new Rect({
+        x: x + w / 2 - size.x / 2, y: y + h / 2 - size.y / 2, width: w, height: h, fill: '#080d18',
+      }));
+    };
+    strip(0, 0, size.x, top);
+    strip(0, top + height, size.x, size.y - top - height);
+    strip(0, top, left, height);
+    strip(left + width, top, size.x - left - width, height);
+    image.add(shade);
     image.add(ring);
+    const cue = action && pointer(stage, screen,
+      (action.x - 0.5) * size.x * closest + target.x,
+      (action.y - 0.5) * size.y * closest + target.y, action.click);
     move = function* (seconds) {
       const {establish, travel} = closeUp(seconds);
       yield* exactly(seconds, delay(establish, all(
+        cue ? delay(travel, cue(Math.min(1.05, seconds - establish - travel))) : waitFor(0),
         image.scale(closest, travel, glide),
         image.position(target, travel, glide),
-        delay(travel * 0.8, ring.opacity(1, 0.4, easeOutCubic)),
+        delay(travel * 0.65, all(
+          shade.opacity(0.52, travel * 0.35, easeOutCubic),
+          ring.opacity(1, travel * 0.35, easeOutCubic),
+        )),
       )));
     };
-  } else if (screenshot && size.y > screenHeight) {
-    const travel = Math.min(size.y - screenHeight, screenHeight * 0.6);
+  } else if ((screenshot || scroll) && size.y > screenHeight) {
+    const travel = Math.min(size.y - screenHeight, screenHeight * (scroll ? 1.6 : 0.6));
     move = seconds => image.y(image.y() - travel, seconds, glide);
   } else {
-    closest = Math.min(1.06, ceiling);
+    closest = Math.min(theme.direction.drift, ceiling);
     move = seconds => image.scale(closest, seconds, easeInOutSine);
   }
   return {

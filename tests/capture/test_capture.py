@@ -180,3 +180,56 @@ def test_research_reads_the_products_a_page_describes_in_its_structured_data(sit
     [product] = collect([page])
     assert (product["price"], product["currency"], product["rating"]) == ("89.00", "USD", "4.8")
     assert product["images"] == [site + "/photo.jpg"]  # resolved against the page
+
+
+def test_site_style_uses_unmasked_actions_and_bundled_typography(site, brief, tmp_path):
+    from reelhive.visuals.capture import browser_context
+    from reelhive.visuals.palette import palette
+    from reelhive.visuals.site_style import measure
+
+    with browser_context(Screenshots(url=site), "16:9") as page:
+        page.set_content("""<body style="background:#efffff;color:#112233">
+          <h1 style="font:650 30px Georgia, serif">Welcome</h1>
+          <button class="private" style="background:red">private</button>
+          <button style="height:40px;border-radius:8px;background:#128744">Try now</button></body>""")
+        style = measure(page, [".private"])
+    assert style and style["accent"] == "#128744" and style["rounding"] == 0.2
+    (tmp_path / "site-style.json").write_text(json.dumps(style))
+    theme = palette(brief, tmp_path, None, [])
+    assert theme.typography == "serif" and theme.heading_weight == 650
+    assert (theme.background, theme.text, theme.accent) == ("#efffff", "#112233", "#128744")
+    brief.brand.colors = ["#fee123"]
+    assert palette(brief, tmp_path, None, []).accent == "#fee123"
+    brief.website_style = False
+    assert palette(brief, tmp_path, None, []).typography == "sans"
+
+
+def test_recap_browser_uses_public_pages_only_and_skips_failures(site, tmp_path, monkeypatch):
+    from reelhive.core import recap_capture
+
+    assert not recap_capture.web_url("https://127.0.0.1/")
+    assert not recap_capture.web_url("https://user:pass@example.org")
+    assert not recap_capture.web_url("https://example.org/?token=a")
+    assert not recap_capture.web_url("file:///private/project")
+    monkeypatch.setattr(recap_capture, "web_url", lambda url: url.startswith(site))
+    fallback = recap_capture.Fallback(tmp_path)
+    assert fallback.find("Broken", site + "/missing") is None
+    key = fallback.find("Demo", site + "/regions")
+    assert key and fallback.find("Demo", site + "/regions") == key
+    with Image.open(tmp_path / ".recap-media" / f"{key}.webp") as result:
+        assert result.size == (1200, 750)
+    assert len(fallback.results) == 2
+    monkeypatch.setattr(recap_capture, "LIMIT", 2)
+    assert fallback.find("Later", site + "/other") is None
+    assert "Capture limit reached." in fallback.notes
+
+
+def test_recap_static_report_is_scriptless_and_masks_fields():
+    from reelhive.core.recap_capture import screenshot
+
+    report = b"""<style>body{background:white;margin:0}input{width:180px;height:100px}</style>
+    <input value="private"><h1>This is a sample report for a command line tool</h1>
+    <script>document.body.style.background='red'</script>"""
+    with Image.open(io.BytesIO(screenshot("", report))).convert("RGB") as image:
+        assert image.getpixel((40, 40)) == (32, 38, 34)
+        assert image.getpixel((950, 750)) == (255, 255, 255)

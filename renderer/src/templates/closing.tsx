@@ -33,7 +33,7 @@ export const closing: Builder<SceneSpec> = function* (stage, layer, scene) {
   parts.push({node: headline, role: 'headline'});
   if (scene.text.subline) {
     const label = text(stage, scene.text.subline, {size: type.body, weight: 700, color: theme.onAccent, width: measure * 0.6});
-    const pill = new Rect({layout: true, radius: 999, fill: theme.accent, paddingLeft: s * 0.05, paddingRight: s * 0.05, paddingTop: s * 0.022, paddingBottom: s * 0.022});
+    const pill = new Rect({layout: true, radius: theme.rounding == null ? 999 : s * 0.083 * theme.rounding, fill: theme.accent, paddingLeft: s * 0.05, paddingRight: s * 0.05, paddingTop: s * 0.022, paddingBottom: s * 0.022});
     pill.add(label);
     root.add(pill);
     hug([label], measure * 0.6);

@@ -8,7 +8,8 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from reelhive.schemas.scene_spec import IntroText, Scene
+from reelhive.schemas.recap import Recap
+from reelhive.schemas.scene_spec import Direction, IntroText, Scene
 from reelhive.schemas.voice import Voice
 
 Color = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$")]
@@ -96,6 +97,19 @@ class Visuals(Options):
 
 
 class Brief(Options):
+    recap: Recap | None = None
+
+    @model_validator(mode="after")
+    def recap_settings(self) -> Brief:
+        if self.recap and (
+            self.frame_review
+            or self.narration != self.recap.voiced
+            or self.level != "low"
+            or self.format != self.recap.format
+        ):
+            raise ValueError("Recaps use local review, low level and the planned narration and format.")
+        return self
+
     level: Literal["low", "medium", "high"] = Field(
         "low", description="Customization level: low = agents decide most, high = you direct every scene"
     )
@@ -150,6 +164,8 @@ class Brief(Options):
         description="Made for Instagram Reels, YouTube Shorts or TikTok: a vertical, punchy, captioned cut that "
         "opens on its hook and keeps text clear of the app's buttons",
     )
+    directing_style: Direction = "classic"
+    website_style: bool = True
     brand: Brand = Brand()
     theme: Literal["default", "dark", "brand"] = "default"
     music_mood: Literal["calm", "upbeat", "dramatic", "inspiring", "tech"] | None = None
