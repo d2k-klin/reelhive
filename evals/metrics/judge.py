@@ -2,19 +2,40 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from pydantic import BaseModel, Field
 from strands import Agent
 from strands.models.model import Model
 
+from reelhive.config import Config
+from reelhive.core.events import EventBus
+from reelhive.providers.factory import build_model, model_id
 from reelhive.schemas.brief import Brief, Generate
 from reelhive.schemas.scene_spec import SceneSpec
 from reelhive.schemas.script import Script
 
 RUBRICS = Path(__file__).parents[1] / "rubrics"
 Score = Field(ge=1, le=5)
+
+
+@dataclass(frozen=True)
+class CopilotJudge:
+    model: str
+
+
+Judge = Model | CopilotJudge
+
+
+def build_judge(config: Config, provider: str) -> Judge | None:
+    if provider == "none":
+        return None
+    if provider == "copilot":
+        return CopilotJudge(model_id(config, provider, "strong"))
+    return build_model(config, provider, "strong")
 
 
 class ScriptJudgement(BaseModel):
@@ -52,13 +73,28 @@ def concept_prompts(spec: SceneSpec) -> list[tuple[int, str, str]]:
     ]
 
 
-async def _ask(model: Model, rubric: str, prompt: str, output: type[BaseModel]) -> tuple[Any, int]:
-    agent = Agent(model=model, system_prompt=(RUBRICS / rubric).read_text(), callback_handler=None)
+async def _ask(model: Judge, rubric: str, prompt: str, output: type[BaseModel]) -> tuple[Any, int]:
+    system = (RUBRICS / rubric).read_text()
+    if isinstance(model, CopilotJudge):
+        from reelhive.providers.copilot.node import structured
+
+        with TemporaryDirectory() as directory:
+            verdict, usage = await structured(
+                name="judge",
+                model=model.model,
+                system=system,
+                prompt=prompt,
+                output=output,
+                directory=Path(directory),
+                events=EventBus(),
+            )
+        return output.model_validate(verdict), usage["totalTokens"]
+    agent = Agent(model=model, system_prompt=system, callback_handler=None)
     result = await agent.invoke_async(prompt, structured_output_model=output)
     return result.structured_output, result.metrics.accumulated_usage["totalTokens"]
 
 
-async def judge_run(model: Model, brief: Brief, script: Script, spec: SceneSpec | None) -> dict[str, Any]:
+async def judge_run(model: Judge, brief: Brief, script: Script, spec: SceneSpec | None) -> dict[str, Any]:
     beats = "\n".join(f"{i}. [{b.role}] {b.narration}" for i, b in enumerate(script.beats, 1))
     verdict, tokens = await _ask(
         model,
@@ -75,14 +111,16 @@ async def judge_run(model: Model, brief: Brief, script: Script, spec: SceneSpec 
         listed = "\n".join(f"Scene {i}: prompt: {p}\n  narration: {n}" for i, p, n in prompts)
         judged, more = await _ask(model, "image-prompts.md", f"Requested style: {style}\n\n{listed}", PromptJudgement)
         tokens += more
+        if sorted(s.scene for s in judged.scores) != sorted(index for index, _, _ in prompts):
+            raise ValueError("The judge must score each requested image prompt exactly once.")
         for field in ("relevance", "style", "no_product_ui"):
             values = [getattr(s, field) for s in judged.scores]
-            scores[f"judge_prompt_{field}"] = sum(values) / len(values) if values else None
+            scores[f"judge_prompt_{field}"] = sum(values) / len(values)
     scores["judge_tokens"] = tokens
     return scores
 
 
-async def judge_suggestions(model: Model, brief: Brief, script: Script, suggestions: Any) -> dict[str, Any]:
+async def judge_suggestions(model: Judge, brief: Brief, script: Script, suggestions: Any) -> dict[str, Any]:
     """M6: score the quick actions offered for the first beat (plan §7, suggestions metric)."""
     beats = "\n".join(f"{i}. [{b.role}] {b.narration}" for i, b in enumerate(script.beats, 1))
     listed = "\n".join(f"- {s.label}: {s.instruction}" for s in suggestions.suggestions)

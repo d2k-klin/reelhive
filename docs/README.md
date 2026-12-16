@@ -31,7 +31,7 @@
 | Doc | Read it for |
 | --- | --- |
 | [adding-a-template.md](adding-a-template.md) | A new scene template, end to end |
-| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Dev setup, where things go, the prompt gate |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Dev setup, where things go, prompt changes |
 | [../evals/README.md](../evals/README.md) | Running and reading evals |
 
 ## Planning

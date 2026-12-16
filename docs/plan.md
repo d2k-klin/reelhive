@@ -396,7 +396,7 @@ reelhive/
 │   │   ├── deterministic.py     # the critic's hard checks, as scores
 │   │   └── judge.py             # LLM-as-judge with rubric
 │   ├── rubrics/{script.md, image-prompts.md}
-│   ├── run.py                   # reelhive eval --provider claude --set core
+│   ├── run.py                   # reelhive eval --config evals/copilot.yaml --set core
 │   └── reports/                 # gitignored; HTML/MD comparison reports
 │
 └── docs/
@@ -441,7 +441,7 @@ Tests check that the code works. Evals check that the *videos are good* and let 
 
 **Judge metrics** (LLM-as-judge with fixed rubrics, scored 1–5): - Script: hook strength, clarity, audience fit, storyline adherence, quality of the call to action - Image prompts: relevance to the beat, consistency with the style, nothing that implies product UI - Suggestions (M6): each one is specific to its beat or scene, and applying it does what the label says (e.g. "Shorten by \~2s" really shortens it)
 
-**Output:** `reelhive eval --providers claude,bedrock,openai,ollama,copilot` writes one comparison report with a table per metric per provider. Prompt changes must not regress the core set by more than 5%. This is the gate before merging any prompt edit.
+**Output:** `reelhive eval --providers claude,bedrock,openai,ollama,copilot` writes one comparison report with a table per metric per provider. The optional local comparison reports regressions over 5%.
 
 Evals score the script, spec and image prompts; they never render video or generate images, so a full run is fast and cheap.
 
@@ -464,8 +464,8 @@ Evals score the script, spec and image prompts; they never render video or gener
 ## 9. GitHub repo
 
 - **Visibility:** public, Apache-2.0.
-- **CI (`ci.yml`):** ruff, mypy, pytest (unit, integration, capture, UI API and security), vitest (renderer and UI), Playwright UI end-to-end, schema contract test, on push and PRs.
-- **Nightly (`nightly.yml`, manual trigger only):** E2E slow tests and a Claude eval smoke run on 5 briefs, using a repo secret.
+- **CI (`ci.yml`):** ruff, mypy, pytest (unit, integration, capture, UI API and security), vitest (renderer and UI), Playwright UI end-to-end, schema contract test, on pull requests or manual dispatch.
+- **Nightly (`nightly.yml`, manual trigger only):** Slow speech and rendering tests without live model calls.
 - **Release (`release.yml`):** on a `v*` tag, create a GitHub Release with generated notes, the wheel and the demo MP4 attached. Nothing is published to PyPI or npm.
 - **Repo hygiene:** issue templates (bug, feature, new template request), PR template with checklist, Dependabot (pip, npm, actions), CODEOWNERS, branch protection on `main`, conventional commits.
 - **Discoverability:** topics `strands-agents`, `kokoro-tts`, `revideo`, `playwright`, `copilot-sdk`, `ai-video`, `text-to-video`, `local-first`; a social preview image.
@@ -527,7 +527,7 @@ assets/brand/                 # provided by Dav, committed, never edited by hand
 | **M1** ✅ **Done** (2026-10-08) | End-to-end `small` level | `run small.yaml` produces a 60s 16:9 MP4 with narration and ducked music; CI green; 3 templates |
 | **M2** ✅ **Done** (2026-10-08) | `medium` level, all providers, all visual sources | Script approval stop, brand theme, 9:16 and 1:1, all 5 providers including Copilot; screenshots with login and masking, provided images, OpenAI generation, `auto` fallbacks |
 | **M3** ✅ **Done** (2026-10-09) | `high` level + local UI | Per-scene spec editing, image approval, `regen --scene`; secure loopback UI with generated contracts, resumable events and 8 templates |
-| **M4** ✅ **Implemented** (2026-10-08) | Evals | Eval harness and first cross-provider report; prompt-change gate in CI |
+| **M4** ✅ **Implemented** (2026-10-08) | Evals | Eval harness and first cross-provider report; optional local prompt comparison |
 | **M5** ✅ **Released v0.1.0, repository public** (2026-10-09) | Public v0.1.0 | READMEs and docs complete, demo GIF, GitHub Release v0.1.0, repo public |
 | **M6** ✅ **Released v0.2.0** (2026-10-09) | AI quick actions with CopilotKit *(later phase, learning goal)* | `suggest` agent behind an AG-UI endpoint; CopilotKit renders 3–4 suggestion buttons per beat and scene; one click regenerates via the existing path; `reelhive suggest` in the CLI; `docs/copilotkit.md` written; released as v0.2.0 |
 
@@ -554,9 +554,9 @@ assets/brand/                 # provided by Dav, committed, never edited by hand
 - `reelhive eval --providers a,b --set core|smoke [--judge P|none] [--baseline F] [--save-baseline F]` runs the real draft and production graphs in spec-only mode: a TTS stand-in sized to Kokoro's measured 161 wpm, no render (the run stops at `spec.json`), placeholder images with the prompts recorded, and screenshots from a fixture site served on 127.0.0.1. Medium briefs are approved as drafted.
 - Dataset: 24 briefs (`evals/datasets/briefs`), covering technical and non-technical audiences, 15s to 3m, all three formats, 1 to 8 features, URL and number closings, small and medium levels, and every visual source combination. `smoke` is 5 of them.
 - Metrics: the deterministic set from §7 (`evals/metrics/deterministic.py`, built on the critic's hard checks) plus judge scores from fixed rubrics (`evals/rubrics`). Each run writes `report.md`, `report.html` and `results.json`, with one row per metric and one column per provider, plus seconds and tokens per node. Token cost in USD is not computed (no price table); image cost uses `image_generation.cost_per_image` when set.
-- Gate: every higher-is-better metric may drop by at most 5% (relative) against `evals/baselines/claude-core.json`; generated product UI must stay at 0. `eval-gate.yml` runs it on PRs that touch prompts, rubrics, the dataset or the baseline, and fails, rather than skipping, without the `ANTHROPIC_API_KEY` secret. `nightly.yml` runs the slow tests and a Claude smoke eval.
+- Local evaluation compares the core scores with `evals/baselines/copilot-core.json`. Generated product UI must stay at zero. CI exercises the harness using fake providers.
 - Finding from the first dry run: for 15-20s briefs, a script that hit the word target exactly still overran the duration gate by 6-8%, because the target ignored each scene's minimum padding. `target_words` now caps short videos so the voice plus padding fits; videos of 25s and longer are unchanged. All 24 briefs are now reachable.
-- Verified locally with fake providers (unit tests, plus a smoke-set integration run comparing two providers through the real graphs, fixture-site screenshots, the judge, the reports and the gate). Still to do, needing API keys or quota: the first real cross-provider report and the committed Claude baseline (`make eval-baseline`).
+- Verified locally with fake providers (unit tests, plus a smoke-set integration run comparing two providers through the real graphs, fixture-site screenshots, the judge, the reports and the gate). Still to do, needing API keys or quota: the first real cross-provider report.
 
 **M5 notes**
 - Done: the README restructured to §8, with a demo GIF and MP4 made with ReelHive (`assets/demo/`, from `assets/demo/brief.yaml`); `docs/architecture.md`, `strands-graph.md`, `brief-reference.md`, `templates.md` and `adding-a-template.md`; `renderer/README.md` and `assets/music/README.md` (`evals/README.md` came with M4); CONTRIBUTING, CODE_OF_CONDUCT, SECURITY and CHANGELOG; issue templates (bug, feature, new template request), a PR template, Dependabot (pip, npm, actions), CODEOWNERS, and `release.yml` (a `v*` tag builds the wheel and creates a GitHub Release with the CHANGELOG section, the wheel and `demo.mp4`; nothing is published to PyPI or npm). A test keeps every relative doc link working.
@@ -588,13 +588,13 @@ Every section of this plan and of `reelhive-ui-plan.md` was checked against the 
   - `examples/briefs/high.yaml` (§5);
   - a run-log line when the visible credit is disabled (§3.7);
   - `design/` (style guide and prompts) and `scripts/generate_assets.py` (§5, UI plan §10.4);
-  - Playwright end-to-end and axe accessibility tests for the studio in both themes, plus a `ui-e2e` CI job (§6, §9, UI plan §15);
+  - Playwright end-to-end and axe accessibility tests for the studio in both themes, plus checks in the shared CI job (§6, §9, UI plan §15);
   - the Mr.D mascot in the README hero, and the studio screenshot in the quickstart (§8);
   - a README in every folder, with a test that keeps it that way.
 - **Removed:** about 8 MB of raw brand PNGs from `assets/brand/`. The UI uses only the WebP files in the manifest; originals belong in the brand archive (§11).
 - **Still open:**
   - **Needs art:** six new mascot poses, the 12 role portraits and the illustrated icons (UI plan §10). Their prompts are ready in `design/`; the art itself must be generated, curated and supplied with the brand set.
-  - **Needs API keys or quota:** the first real cross-provider eval report and the committed Claude baseline (M4), and live paid-provider runs.
+  - **Needs API keys or quota:** the first real cross-provider eval report, and live paid-provider runs.
   - **Needs the owner:** branch protection on `main`, and a social preview image. The repository was made public on 2026-10-09 after a secrets scan of the full history, with the §9 topics set.
   - **M6:** the AG-UI endpoint, the CopilotKit buttons, one-click apply with undo, and the suggestions eval metric, for v0.2.0.
 

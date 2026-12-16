@@ -20,9 +20,9 @@ The default suite needs **no API keys and no internet**: agents run on `FakeMode
 - **A new provider:** `src/reelhive/providers/factory.py`. The graph must not know which provider is in use.
 - **Music:** CC0 only, with source and license in `assets/music/manifest.json`. See [assets/music/README.md](assets/music/README.md).
 
-## Prompt changes are gated
+## Prompt changes
 
-Editing anything in `src/reelhive/agents/prompts/`, `evals/rubrics/` or `evals/datasets/` triggers the eval gate: the core set on Claude may not regress by more than 5% against `evals/baselines/claude-core.json`. Run `uv run reelhive eval --providers claude --set core --baseline evals/baselines/claude-core.json` locally first. If a change is an intended trade-off, refresh the baseline in the same PR with `make eval-baseline` and say why. See [evals/README.md](evals/README.md).
+Use `make test` for routine checks. GitHub Actions uses fake providers. To compare a prompt with the reference using a real model, run the [optional local Copilot evaluation](evals/README.md#optional-local-comparison). Live evaluations use your Copilot quota.
 
 ## Pull requests
 

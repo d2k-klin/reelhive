@@ -59,6 +59,10 @@ def to_markdown(report: dict[str, Any]) -> str:
     failed = [r for r in report["records"] if r["outcome"] != "done"]
     lines += [f"- {r['provider']} · {r['brief']}: {r['outcome']} {r.get('error', '')}".rstrip() for r in failed]
     lines += [] if failed else ["None."]
+    errors = [r for r in report["records"] if r.get("judge_error")]
+    if errors:
+        lines += ["", "## Judging errors", ""]
+        lines += [f"- {r['provider']} · {r['brief']}: {r['judge_error']}" for r in errors]
     return "\n".join(lines) + "\n"
 
 

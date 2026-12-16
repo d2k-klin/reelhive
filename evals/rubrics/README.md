@@ -12,4 +12,4 @@
 
 ## Changing a rubric
 
-A rubric change moves every judge score, so treat it like a prompt change: CI's eval gate runs on it, and the baseline must be refreshed in the same PR. Keep the anchors concrete and observable ("the first sentence names a tension the audience recognises"), not vague ("good hook").
+Changing a rubric can shift every score. Keep anchors concrete and observable, such as “the opening sentence names a tension the audience recognises.” CI uses fake providers. When comparing scores locally, use the same rubric on both revisions and document the reason for any [baseline update](../baselines/README.md).

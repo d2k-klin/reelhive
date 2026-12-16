@@ -399,9 +399,13 @@ def models(
 
 @app.command("eval")
 def eval_(
-    providers: str = typer.Option("claude", "--providers", help="Comma-separated providers to compare."),
+    providers: str | None = typer.Option(
+        None, "--providers", help="Providers to compare. Defaults to the configured provider."
+    ),
     set_name: str = typer.Option("core", "--set", help="Brief set from evals/datasets/sets.yaml."),
-    judge: str = typer.Option("claude", "--judge", help="Provider for the LLM judge (strong tier), or 'none'."),
+    judge: str | None = typer.Option(
+        None, "--judge", help="Strong-tier judge. Defaults to the first provider. Use 'none' for metrics only."
+    ),
     baseline: Path = typer.Option(None, "--baseline", exists=True, dir_okay=False, help="Fail on >5% regressions."),
     save_baseline: Path = typer.Option(None, "--save-baseline", dir_okay=False, help="Write results as a baseline."),
     out: Path = typer.Option(Path("evals/reports"), "--out", help="Report directory."),
@@ -414,31 +418,49 @@ def eval_(
     import sys
 
     from reelhive.config import REPO_ROOT
-    from reelhive.providers.factory import ProviderError, build_model
+    from reelhive.providers.factory import ProviderError
 
     sys.path.insert(0, str(REPO_ROOT))  # ponytail: evals/ ships with the clone, not the wheel
+    from evals.metrics.judge import build_judge
     from evals.run import gate, run_eval_async
 
     config = load_config(config_file)
-    chosen = [p.strip() for p in providers.split(",") if p.strip()]
+    chosen: list[str] = (
+        [p.strip() for p in providers.split(",") if p.strip()] if providers is not None else [config.provider]
+    )
+    if not chosen:
+        raise typer.BadParameter("Choose at least one provider.", param_hint="--providers")
+    judge = judge or chosen[0]
+    if baseline and save_baseline:
+        raise typer.BadParameter("Use either --baseline or --save-baseline.")
+    if baseline:
+        saved = json.loads(baseline.read_text())
+        if saved["set"] != set_name or saved.get("judge", judge) != judge:
+            raise typer.BadParameter("Baseline set or judge does not match this evaluation.", param_hint="--baseline")
+        if set(chosen) - saved["providers"].keys():
+            raise typer.BadParameter("Baseline is missing a selected provider.", param_hint="--baseline")
     try:
-        judge_model = None if judge == "none" else build_model(config, judge, "strong")
+        judge_model = build_judge(config, judge)
         report = asyncio.run(run_eval_async(chosen, config, set_name, judge_model, out, concurrency=concurrency))
     except (ProviderError, KeyError) as e:
         console.print(f"[red]{e}[/red]")
         raise typer.Exit(2) from e
     console.print(f"Report: {report['dir']}/report.md")
+    errors = [r for r in report["records"] if r.get("error") or r.get("judge_error")]
+    for r in errors:
+        stage = "generation" if r.get("error") else "judging"
+        console.print(f"{r['provider']} / {r['brief']}: {stage} failed", markup=False)
+    if errors or not report["records"] or any(not stats["success"] for stats in report["providers"].values()):
+        console.print("[red]Evaluation incomplete. Check the report before retrying.[/red]")
+        raise typer.Exit(1)
     if save_baseline:
         save_baseline.parent.mkdir(parents=True, exist_ok=True)
-        save_baseline.write_text(json.dumps({"set": set_name, "providers": report["providers"]}, indent=2) + "\n")
+        save_baseline.write_text(
+            json.dumps({"set": set_name, "judge": judge, "providers": report["providers"]}, indent=2) + "\n"
+        )
         console.print(f"Baseline saved: {save_baseline}")
     if baseline:
-        saved = json.loads(baseline.read_text())
-        problems = (
-            gate(report["providers"], saved["providers"])
-            if saved["set"] == set_name
-            else [f"baseline is for set {saved['set']!r}, not {set_name!r}"]
-        )
+        problems = gate(report["providers"], saved["providers"])
         for line in problems:
             console.print(f"[red]✗ {line}[/red]")
         if problems:

@@ -93,3 +93,36 @@ def test_reports_have_a_row_per_metric_and_a_column_per_provider():
     assert "ollama · a: failed boom" in md and "`script` seconds / tokens" in md
     html = to_html(copy.deepcopy(report))
     assert "<th>ollama</th>" in html and html.count("<tr>") == len(METRICS) + 2
+
+
+def test_missing_judgement_cannot_pass_gate():
+    baseline = {"copilot": aggregate([record(judge_hook=4)])}
+    problems = gate({"copilot": aggregate([record(judge_hook=None)])}, baseline)
+    assert len(problems) == 1 and "missing metric" in problems[0]
+
+
+def test_copilot_judge_uses_configured_model_for_suggestions(brief, monkeypatch):
+    import asyncio
+
+    from conftest import make_script
+
+    from evals.metrics.judge import build_judge, judge_suggestions
+    from reelhive.agents.suggester import Suggestions
+    from reelhive.config import Config, Tiers
+    from reelhive.schemas.script import Script
+
+    async def submit(**kwargs):
+        assert kwargs["model"] == "selected"
+        assert "Suggestions for beat 1" in kwargs["prompt"]
+        return kwargs["output"](specific=4, label_fidelity=5, variety=3, safe=5), {"totalTokens": 42}
+
+    monkeypatch.setattr("reelhive.providers.copilot.node.structured", submit)
+    config = Config(models={"copilot": Tiers(strong="selected", fast="fast")})
+    suggestions = Suggestions.model_validate(
+        {"suggestions": [{"label": label, "instruction": "Keep the intro short."} for label in ["A1", "B2", "C3"]]}
+    )
+    result = asyncio.run(
+        judge_suggestions(build_judge(config, "copilot"), brief, Script.model_validate(make_script(brief)), suggestions)
+    )
+    assert result["judge_suggestion_specific"] == 4 and result["judge_tokens_suggestions"] == 42
+    assert build_judge(config, "none") is None
