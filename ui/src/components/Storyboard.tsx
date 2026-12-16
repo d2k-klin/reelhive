@@ -151,11 +151,12 @@ export function Storyboard({id, board, cut, approvals, full, seek, toggle, playh
       {scenes.map((scene, i) => {
         const visual = scene.visual;
         return <button key={i} ref={i === selected ? active : null} className={selected === i ? 'active' : ''}
-          aria-pressed={selected === i} aria-label={'Scene ' + (i+1) + ' · ' + (scene.text.headline || scene.template)}
+          aria-pressed={selected === i}
           draggable onDragStart={e => {setDrag(i); e.dataTransfer.setData('text/plain', String(i));}}
           onDragOver={e => {if (drag !== null) e.preventDefault();}} onDragEnd={() => setDrag(null)}
           onDrop={e => {e.preventDefault(); if (drag !== null) move(drag, i); setDrag(null);}}
           onClick={() => choose(i)}>
+          <span className="sr-only">Scene {i+1} · {visual && scene.text.headline}</span>
           <div className="board-thumb" style={{background, color: text, fontFamily}}>
             {visual ? visual.media === 'video' ?
               <video muted preload="metadata" src={fileUrl(id, visual.file)}/> :
