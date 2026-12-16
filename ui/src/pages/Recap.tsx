@@ -30,6 +30,12 @@ export function RecapPage() {
   const [year,setYear] = useState(String(copy?.year || currentYear));
   const [repos,setRepos] = useState('');
   const [notes,setNotes] = useState('');
+  const [capture,setCapture] = useState(true);
+  const [siteUrl,setSiteUrl] = useState('');
+  const [productUrls,setProductUrls] = useState('');
+  const [activity,setActivity] = useState(true);
+  const [githubStats,setGithubStats] = useState(false);
+  const hasLocal = lines(repos).some(line=>!line.startsWith('https://'));
   const [mediaDir,setMediaDir] = useState('');
   const music = useQuery({queryKey:['music'],queryFn:()=>request<Track[]>('/music')});
   const [portfolio,setPortfolio] = useState(true);
@@ -78,7 +84,10 @@ export function RecapPage() {
       {!plan ? <form onSubmit={event=>{
         event.preventDefault();
         analyze.mutate({year:Number(year),project:project.trim()||null,repos:lines(repos),
-          highlights:lines(notes).map(note=>note.replace(/^[-*•]\s+/,'')),portfolio,milestones,media_dir:portfolio&&mediaDir.trim()||null});
+          highlights:lines(notes).map(note=>note.replace(/^[-*•]\s+/,'')),portfolio,milestones,
+          capture:portfolio&&capture&&!!repos.trim(),site_url:portfolio&&capture&&lines(repos).length===1&&siteUrl.trim()||null,
+          product_urls:portfolio&&capture&&repos.trim()?lines(productUrls):[],
+          activity,github_stats:activity&&githubStats&&hasLocal,media_dir:portfolio&&mediaDir.trim()||null});
       }}>
         <fieldset disabled={analyze.isPending}>
           <div className="row">
@@ -91,17 +100,38 @@ export function RecapPage() {
           <Field label="Personal highlights" hint="One win per line, up to 8. Each gets its own scene of up to 80 characters.">
             <textarea rows={4} value={notes} onChange={e=>setNotes(e.target.value)} placeholder={'Welcomed our first 100 customers\nRan a workshop for new contributors'}/>
           </Field>
-          <label className="check"><input type="checkbox" checked={portfolio} onChange={e=>setPortfolio(e.target.checked)}/>Find apps, tools, games and publications in local sites</label>
-          {portfolio&&repos.trim()&&<Field label="Extra screenshot folder" hint="Optional. We’ll match files by name, such as Atlas-desktop.png, with products from your local site.">
+          <label className="check"><input type="checkbox" checked={portfolio} onChange={e=>setPortfolio(e.target.checked)}/>Find apps, tools, games and publications</label>
+          {portfolio&&repos.trim()&&<>
+            <label className="check"><input type="checkbox" checked={capture} onChange={e=>setCapture(e.target.checked)}/>Capture missing screenshots with Playwright</label>
+            {capture&&lines(repos).length===1&&<Field label="Public project website" hint="Optional. ReelHive looks for existing screenshots first, then visits linked public pages and GitHub projects as a guest. Add a site to resolve relative links.">
+              <input type="url" pattern="https://.*" placeholder="https://example.com" maxLength={512} value={siteUrl} onChange={e=>setSiteUrl(e.target.value)}/>
+            </Field>}
+            {capture&&<details className="analysis-notes"><summary>Direct demo links (optional)</summary>
+              <Field label="Product links" hint="One Name=https://… per line. Use a catalog name or repository name. Existing screenshots still take priority.">
+                <textarea rows={3} value={productUrls} onChange={e=>setProductUrls(e.target.value)} placeholder="Atlas=https://play.example.com/"/>
+              </Field>
+            </details>}
+            {capture&&lines(repos).length>1&&<small>ReelHive visits public project pages and linked GitHub repositories as a guest when screenshots are missing.</small>}
+          </>}
+          {portfolio&&hasLocal&&<Field label="Extra screenshot folder" hint="Optional. We’ll match files by name, such as Atlas-desktop.png, with products from your local site.">
             <input maxLength={512} value={mediaDir} onChange={e=>setMediaDir(e.target.value)} placeholder="~/projects/screenshots"/>
           </Field>}
           <label className="check"><input type="checkbox" checked={milestones} onChange={e=>setMilestones(e.target.checked)}/>Suggest milestones from Git history</label>
-          <small>Local analysis looks for committed icons, screenshots and post covers, plus images in your optional folder. Public URLs send requests to GitHub for commit history only. Suggested milestones may include commit subjects.</small>
+          {repos.trim()&&<>
+            <label className="check"><input type="checkbox" checked={activity} onChange={e=>setActivity(e.target.checked)}/>Include tags, releases and pipeline activity</label>
+            {activity&&hasLocal&&<label className="check"><input type="checkbox" checked={githubStats} onChange={e=>setGithubStats(e.target.checked)}/>Read releases and Actions from local projects’ GitHub origins using signed-in gh</label>}
+            <small>Local Git provides tags and changes to CI files. GitHub provides published releases and workflow runs. Public repository URLs use GitHub’s API. Check commit subjects before sharing.</small>
+          </>}
+          {analyze.isPending&&<small role="status">Reading project history{portfolio&&capture&&repos.trim()?' and collecting previews…':'…'}</small>}
           <ErrorNote error={message(analyze.error)}/>
           <button disabled={!repos.trim()&&!notes.trim()}>{analyze.isPending?'Analyzing…':'Review highlights'} <ArrowRight size={17}/></button>
         </fieldset>
       </form> : <form onSubmit={event=>{event.preventDefault();render.mutate(plan);}}>
         <fieldset disabled={render.isPending||upload.isPending}>
+          {!!plan.analysis_notes?.length&&<details className="analysis-notes"><summary>Source checks ({plan.analysis_notes.length})</summary>
+            <small>Review only. Live previews show the current website. Unavailable sources are excluded from totals.</small>
+            <ul>{plan.analysis_notes.map((note,i)=><li key={i}>{note}</li>)}</ul>
+          </details>}
           <div className="row">
           <Field label="Template"><select value={plan.template} onChange={e=>setPlan({...plan,template:e.target.value as Plan['template']})}>
             <option value="showcase">Showcase · Images &amp; type</option><option value="classic">Classic · Color posters</option>

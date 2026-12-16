@@ -43,3 +43,6 @@
 .cover-art {position:absolute; inset:0 1% 0 55%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:center; transform:rotate(-6deg); gap:3px; z-index:-1}
 .cover-art img {width:100%; height:16cqw; object-fit:contain}
 @media(max-width:540px){.recap-layout .row {display:grid; grid-template-columns:minmax(0,1fr)}}
+.analysis-notes {font-size:14px; line-height:1.55; overflow-wrap:anywhere}
+.analysis-notes summary {cursor:pointer; font-weight:700}
+.analysis-notes ul {padding-left:1.2em; margin-bottom:0}

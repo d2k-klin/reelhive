@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 from reelhive.core.recap_git import git
 
 MAX_BYTES = 8_000_000
+REPORTS = ("examples/sample-report.html", "examples/demo.html", "demo/index.html", "sample-report.html")
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
 
 
@@ -97,12 +98,15 @@ class Pictures:
         self.root = root
         self.path = path
         self.blobs: dict[str, str] = {}
+        self.reports: dict[str, str] = {}
         self.extra: dict[str, Path] = {}
         self.loaded: dict[str, str | None] = {}
         tree = git(path, "ls-tree", "-rl", ref)
         for row in tree.decode(errors="replace").splitlines():
             meta, _, name = row.partition("\t")
             mode, _, sha, size = meta.split()
+            if mode.startswith("100") and name in REPORTS and int(size) <= 1_000_000:
+                self.reports[name] = sha
             if mode.startswith("100") and Path(name).suffix.lower() in EXTENSIONS and int(size) <= MAX_BYTES:
                 self.blobs[name] = sha
         if extra:
@@ -132,6 +136,12 @@ class Pictures:
             if prefix + name in self.blobs:
                 return self.load(prefix + name)
         return None
+
+    def sample_report(self) -> bytes:
+        for name in REPORTS:
+            if name in self.reports:
+                return git(self.path, "cat-file", "blob", self.reports[name])
+        return b""
 
     def project_icon(self) -> str | None:
         for name in self.blobs:

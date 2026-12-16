@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import tomllib
 from collections import defaultdict
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
+from reelhive.core.recap_capture import Fallback
 from reelhive.core.recap_git import git
 from reelhive.core.recap_media import Pictures
 from reelhive.schemas.recap import Moment
@@ -21,6 +24,8 @@ def site_files(path: Path, ref: str) -> dict[str, str]:
         ref,
         "--",
         "site/index.html",
+        "package.json",
+        "pyproject.toml",
         "index.html",
         "content/blog",
         "content/journal",
@@ -36,7 +41,7 @@ def site_files(path: Path, ref: str) -> dict[str, str]:
         mode, _, sha, size = meta.split()
         if not mode.startswith("100") or Path(name).name.startswith(("_", ".")):
             continue
-        if not name.lower().endswith((".html", ".md", ".mdx")):
+        if name not in ("package.json", "pyproject.toml") and not name.lower().endswith((".html", ".md", ".mdx")):
             continue
         total += int(size)
         if total > 16_000_000 or len(blobs) >= 2000:
@@ -55,6 +60,23 @@ def site_files(path: Path, ref: str) -> dict[str, str]:
     return files
 
 
+def homepage(files: dict[str, str]) -> str:
+    """Read declared product homepages without importing a project or running a build."""
+    for name in ("package.json", "pyproject.toml"):
+        if name not in files:
+            continue
+        try:
+            if name == "package.json":
+                value = json.loads(files[name])["homepage"]
+            else:
+                value = tomllib.loads(files[name])["project"]["urls"]["Homepage"]
+            if isinstance(value, str) and value.startswith("https://"):
+                return value
+        except (ValueError, TypeError, KeyError):
+            continue
+    return ""
+
+
 class Catalog(HTMLParser):
     """Project names in the homepage's app, game and tool sections."""
 
@@ -64,6 +86,11 @@ class Catalog(HTMLParser):
         self.section = ""
         self.heading: list[str] | None = None
         self.weekly = ""
+        self.canonical = ""
+        self.links: dict[str, str] = {}
+        self.pending_link = ""
+        self.heading_tag = ""
+        self.details = 0
         self.icons: dict[str, str] = {}
         self.descriptions: dict[str, str] = {}
         self.src = ""
@@ -72,6 +99,17 @@ class Catalog(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         props = dict(attrs)
+        href = props.get("href") or ""
+        if tag == "link" and props.get("rel") == "canonical" and href.startswith("https://"):
+            self.canonical = href
+        if tag == "details":
+            self.details += 1
+        if tag == "a" and self.section and not self.product and not self.details:
+            self.pending_link = href
+        if tag == "a" and self.section and self.product and href and not self.details:
+            primary = {"app-link", "tool-meta", "play", "demo"} & set((props.get("class") or "").split())
+            if primary or (self.product not in self.links and href.startswith(("https://", "/", "./"))):
+                self.links[self.product] = href
         if tag == "section":
             self.section = {
                 "apps": "apps",
@@ -81,15 +119,17 @@ class Catalog(HTMLParser):
                 "open-source": "open-source tools",
             }.get(props.get("id"), "")
         if tag in {"article", "section"}:
-            self.product = self.src = ""
+            self.product = self.src = self.pending_link = ""
         if self.section and tag == "img":
             self.src = props.get("src") or ""
         if tag == "p" and self.product and self.product not in self.descriptions:
             self.paragraph = []
         if tag == "h3" and self.section:
             self.heading = []
-        if tag == "a" and "weekly" in (props.get("href") or ""):
+            self.heading_tag = "h3"
+        if tag == "a" and not self.section and "weekly" in (props.get("href") or ""):
             self.heading = []
+            self.heading_tag = "a"
 
     def handle_data(self, data):
         if self.heading is not None:
@@ -98,6 +138,8 @@ class Catalog(HTMLParser):
             self.paragraph.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "details":
+            self.details = max(0, self.details - 1)
         if tag == "p" and self.paragraph is not None:
             line = " ".join(" ".join(self.paragraph).split())
             if len(line) > 80:
@@ -109,11 +151,11 @@ class Catalog(HTMLParser):
             if line:
                 self.descriptions[self.product] = line
             self.paragraph = None
-        if tag == "article":
-            self.product = self.src = ""
+        if tag in {"article", "section"}:
+            self.product = self.src = self.pending_link = ""
         if tag == "section":
             self.section = ""
-        if tag in {"h3", "a"} and self.heading is not None:
+        if tag == self.heading_tag and self.heading is not None:
             name = " ".join("".join(self.heading).split())
             self.heading = None
             if tag == "a" and name.endswith("Weekly") and len(name) <= 40:
@@ -121,12 +163,18 @@ class Catalog(HTMLParser):
             if tag == "h3" and self.section and 0 < len(name) <= 60 and name not in self.groups[self.section]:
                 self.groups[self.section].append(name)
                 self.product = name
+                if self.pending_link:
+                    self.links[name] = self.pending_link
+                    self.pending_link = ""
                 self.icons[name] = self.src
                 self.src = ""
 
 
 class Portfolio:
-    def __init__(self, root: Path, extra: Path | None) -> None:
+    def __init__(self, root: Path, extra: Path | None, fallback: Fallback | None = None, site_url: str = "") -> None:
+        self.fallback = fallback
+        self.site_url = site_url
+        self.product_urls: dict[str, str] = {}
         self.root, self.extra = root, extra
         self.catalog = Catalog()
         self.icons: dict[str, str] = {}
@@ -143,6 +191,7 @@ class Portfolio:
         catalog.feed(files.get("site/index.html") or files.get("index.html", ""))
         self.catalog.weekly = catalog.weekly or self.catalog.weekly
         pictures = Pictures(self.root, path, ref, self.extra)
+        base = self.site_url or catalog.canonical or homepage(files)
         for group, names in catalog.groups.items():
             for product in names:
                 if product in self.catalog.groups[group]:
@@ -151,7 +200,11 @@ class Portfolio:
                 src = catalog.icons[product]
                 if src and (icon := pictures.linked(src)):
                     self.icons[product] = icon
-                if shot := pictures.shot(product, src):
+                shot = pictures.shot(product, src)
+                if not shot and self.fallback:
+                    link = self.product_urls.get(product.casefold()) or catalog.links.get(product, "")
+                    shot = self.fallback.find(product, link, base)
+                if shot:
                     self.shots[product] = shot
                     if group in {"apps", "games"} and len(product) <= 40:
                         self.spotlights.append(
@@ -165,6 +218,11 @@ class Portfolio:
                         )
         if not catalog.groups:
             previews = pictures.project_images()
+            if not previews and self.fallback:
+                base = self.product_urls.get(path.name.casefold()) or base
+                report = pictures.sample_report() if not base else b""
+                if captured := self.fallback.find(path.name, base, report=report):
+                    previews = [captured]
             project_icon = pictures.project_icon()
             if previews or project_icon:
                 self.spotlights.append(
@@ -178,6 +236,8 @@ class Portfolio:
                 )
         covers = []
         for name, source in files.items():
+            if name in {"package.json", "pyproject.toml"}:
+                continue
             lines = source.splitlines()
             if not lines or lines[0] != "---" or "---" not in lines[1:]:
                 continue
@@ -227,7 +287,15 @@ class Portfolio:
                         subline=page,
                         kicker="On our site",
                         images=[
-                            key for name in page.split(" · ") if (key := (self.icons.get(name) or self.shots.get(name)))
+                            key
+                            for name in page.split(" · ")
+                            if (
+                                key := (
+                                    (self.shots.get(name) or self.icons.get(name))
+                                    if "tools" in kind
+                                    else (self.icons.get(name) or self.shots.get(name))
+                                )
+                            )
                         ][:9],
                     )
                 )

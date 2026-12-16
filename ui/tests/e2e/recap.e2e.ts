@@ -61,3 +61,29 @@ test('customize the showcase, change images, preview the score and switch off bo
   await page.getByLabel('Motivational narrator').uncheck();
   await expect(page.getByText(/Silent export/)).toBeVisible();
 });
+
+test('repository setup passes the selected year, optional web previews and hosted activity',async({page})=>{
+  await page.goto('/recap?token=e2e-token');
+  await page.getByLabel('Year',{exact:true}).fill('2023');
+  await page.getByLabel('Git projects').fill('/projects/atlas');
+  await expect(page.getByLabel('Capture missing screenshots')).toBeChecked();
+  const gh=page.getByLabel('Read releases and Actions');
+  await expect(gh).not.toBeChecked();
+  await gh.check();
+  await page.getByLabel('Public project website').fill('https://atlas.example');
+  await page.getByText('Direct demo links (optional)').click();
+  await page.getByLabel('Product links',{exact:true}).fill('Demo=https://demo.example/');
+  await page.route('**/api/recaps/analyze',async route=>{
+    const data=route.request().postDataJSON();
+    expect(data).toMatchObject({year:2023,capture:true,site_url:'https://atlas.example',
+      product_urls:['Demo=https://demo.example/'],activity:true,github_stats:true});
+    await route.fulfill({json:{year:2023,project:'Atlas',moments:[{headline:'25',subline:'workflow runs',note:''}],
+      template:'showcase',format:'16:9',music:null,narrator:false,voice:'af_heart',opening_note:'',closing_note:'',
+      thanks:'Thanks!',toast:'Cheers!',analysis_notes:['Demo · live page','Atlas · 22 of 25 GitHub Actions runs succeeded']}});
+  });
+  await page.getByRole('button',{name:'Review highlights'}).click();
+  await page.getByText('Source checks (2)').click();
+  await expect(page.getByText('Demo · live page')).toBeVisible();
+  await expect(page.getByText(/22 of 25 GitHub Actions/)).toBeVisible();
+  await expect(page.getByLabel('Supporting text 1')).toHaveValue('workflow runs');
+});

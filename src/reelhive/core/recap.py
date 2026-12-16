@@ -11,7 +11,9 @@ from pathlib import Path
 import httpx
 
 from reelhive.core.portfolio import Portfolio
+from reelhive.core.recap_capture import Fallback
 from reelhive.core.recap_git import git
+from reelhive.core.recap_stats import Activity, origin
 from reelhive.schemas.recap import Moment, Recap, RecapRequest
 
 Commit = tuple[str, date, str]
@@ -117,7 +119,13 @@ def analyze(request: RecapRequest, root: Path = Path("runs")) -> Recap:
     extra = Path(request.media_dir).expanduser() if request.media_dir else None
     if extra and (not extra.is_dir() or extra.is_symlink()):
         raise ValueError("Choose a local screenshot folder.")
-    portfolio = Portfolio(root, extra)
+    fallback = Fallback(root) if request.capture and request.portfolio else None
+    site = request.site_url or ""
+    portfolio = Portfolio(root, extra, fallback, site if len(request.repos) == 1 else "")
+    for entry in request.product_urls:
+        product, _, url = entry.partition("=")
+        portfolio.product_urls[product.strip().casefold()] = url
+    activity = Activity(end)
     names: list[str] = []
     commits: dict[str, Commit] = {}
     for source in dict.fromkeys(request.repos):
@@ -133,8 +141,31 @@ def analyze(request: RecapRequest, root: Path = Path("runs")) -> Recap:
             name = path.name
             history = local_history(path, year)
         names.append(name)
+        year_shas = set()
         for commit in history:
             commits[commit[0]] = commit
+            if commit[1].year == year and commit[1] <= end:
+                year_shas.add(commit[0])
+        if path is not None and request.activity:
+            activity.local(path)
+            if request.github_stats:
+                if repo := origin(path):
+                    activity.hosted(repo, signed_in=True)
+                else:
+                    activity.notes.append(f"{name} · no GitHub origin")
+        elif match:
+            if request.activity:
+                activity.hosted(f"{match[1]}/{name}", year_shas)
+            direct = portfolio.product_urls.get(name.casefold()) or portfolio.site_url
+            if fallback and (picture := fallback.find(name, source, preferred_site=direct)):
+                portfolio.spotlights.append(
+                    Moment(
+                        headline=name[:40],
+                        kicker="Project",
+                        subline="A look at what we built this year.",
+                        images=[picture],
+                    )
+                )
         if request.portfolio and path is not None:
             ref = git(path, "rev-list", "--first-parent", "-1", f"--before={end}T23:59:59Z", "HEAD").decode().strip()
             if ref:
@@ -144,7 +175,8 @@ def analyze(request: RecapRequest, root: Path = Path("runs")) -> Recap:
         day.year == year - 1 and (day.month, day.day) <= (end.month, end.day) for _, day, _ in commits.values()
     )
     # Reserve room for the Git summary and every personal highlight.
-    moments = portfolio.moments()[: 26 - len(request.highlights) - (3 if current else 0)]
+    shipping = activity.moments()
+    moments = portfolio.moments()[: 26 - len(request.highlights) - len(shipping) - (3 if current else 0)]
     has_portfolio = bool(moments)
     if current:
         total = len(current)
@@ -189,8 +221,9 @@ def analyze(request: RecapRequest, root: Path = Path("runs")) -> Recap:
             )
         if request.milestones and not has_portfolio:
             moments.extend(milestones(current))
-    elif not request.highlights and not moments:
+    elif not request.highlights and not moments and not shipping:
         raise ValueError(f"No commits found in {year}. Try another year or add personal highlights.")
+    moments.extend(shipping)
     moments.extend(
         Moment(headline="A proud moment" if i == 0 else "Another win", subline=item)
         for i, item in enumerate(request.highlights)
@@ -219,6 +252,7 @@ def analyze(request: RecapRequest, root: Path = Path("runs")) -> Recap:
         year=year,
         project=project,
         moments=moments,
+        analysis_notes=activity.notes + (fallback.notes if fallback else []),
         template="showcase",
         music="feel-good.mp3",
         format="16:9",

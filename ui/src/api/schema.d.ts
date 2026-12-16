@@ -2288,6 +2288,8 @@ export interface components {
             project: string;
             /** Moments */
             moments: components["schemas"]["Moment"][];
+            /** Analysis Notes */
+            analysis_notes?: string[];
             /**
              * Mr D
              * @default false
@@ -2362,6 +2364,25 @@ export interface components {
              * @default true
              */
             portfolio: boolean;
+            /**
+             * Capture
+             * @default false
+             */
+            capture: boolean;
+            /** Site Url */
+            site_url?: string | null;
+            /** Product Urls */
+            product_urls?: string[];
+            /**
+             * Github Stats
+             * @default false
+             */
+            github_stats: boolean;
+            /**
+             * Activity
+             * @default true
+             */
+            activity: boolean;
             /** Media Dir */
             media_dir?: string | null;
         };

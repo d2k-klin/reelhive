@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.16.0"
+    "version": "0.17.0"
   },
   "paths": {
     "/api/health": {
@@ -5087,6 +5087,13 @@
             "minItems": 1,
             "title": "Moments"
           },
+          "analysis_notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Analysis Notes"
+          },
           "mr_d": {
             "type": "boolean",
             "title": "Mr D",
@@ -5229,6 +5236,44 @@
           "portfolio": {
             "type": "boolean",
             "title": "Portfolio",
+            "default": true
+          },
+          "capture": {
+            "type": "boolean",
+            "title": "Capture",
+            "default": false
+          },
+          "site_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512,
+                "pattern": "^https://"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Url"
+          },
+          "product_urls": {
+            "items": {
+              "type": "string",
+              "maxLength": 560,
+              "pattern": "^[^=]+?=https://.+"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "title": "Product Urls"
+          },
+          "github_stats": {
+            "type": "boolean",
+            "title": "Github Stats",
+            "default": false
+          },
+          "activity": {
+            "type": "boolean",
+            "title": "Activity",
             "default": true
           },
           "media_dir": {

@@ -18,7 +18,7 @@ The CLI supports the same sources. Preview prints the proposed story. Remove `--
 
 ```bash
 uv run reelhive recap --project "Studio" --year 2026 \
-  --repo ~/projects/website --repo ~/projects/app \
+  --repo ~/projects/website --repo ~/projects/app --capture --github-stats \
   --highlight "Held our first community workshop" --music lifewave-2k.mp3 --narrate --preview
 
 uv run reelhive recap --project "Design team" --format 16:9 --mr-d \
@@ -27,16 +27,42 @@ uv run reelhive recap --project "Design team" --format 16:9 --mr-d \
 
 By default the year is the current UTC year and the format is 16:9. Add up to ten repositories and eight highlights of up to 80 characters each. Use `--no-milestones` to skip automatic Git milestones and `--no-portfolio` to skip homepage and publication discovery. Choose a bundled filename with `--music`, or use `--music none`. CLI narration is opt-in with `--narrate` and `--voice af_heart` (see `reelhive voices`). Use `--template classic` for text posters. Neither template requires an AI provider key.
 
+## Screenshot setup
+
+**Capture missing screenshots with Playwright** starts enabled in Studio when you enter repositories. Disable it for an offline review of local projects. The CLI enables capture with `--capture`, `--site-url` or `--product-url`. The API uses the `capture` flag.
+
+1. ReelHive looks for matching screenshots in the selected projects and extra screenshot folder. An icon alone still leaves room for a screenshot.
+2. For a local portfolio, ReelHive reads links attached to product headings or cards. Use **Public project website** for the base URL of a single project with relative links. Standalone projects can declare a canonical homepage in HTML, `homepage` in package.json or `[project.urls].Homepage` in pyproject.toml.
+3. For a more useful view, add **Direct demo links** by product or repository name, one per line. For example, `Atlas=https://play.example.com/` opens the game directly. These links supply missing screenshots. Committed captures take priority.
+4. Public GitHub projects can supply screenshots, documentation images, a sample HTML report or a homepage. Static reports such as `examples/sample-report.html` are rendered offline without JavaScript. ReelHive never installs dependencies, starts the project or signs in to the app.
+5. Check **Source checks** in review for results and gaps. Live shots show the current public page, even in a historical review. The browser uses a fresh 1440 × 900 guest session and stays on the page’s origin. Use direct HTTPS links without credentials, query strings or fragments. Access gates, missing assets and unreachable pages can prevent capture. Add a still manually if necessary.
+
+ReelHive starts at most 16 lookups per analysis and stops starting new ones after 90 seconds. Successful previews are reused for 24 hours. An existing approved plan always renders from its saved images.
+
+```bash
+uv run reelhive recap --repo ~/projects/studio --year 2026 --capture \
+  --site-url https://studio.example --product-url "Atlas=https://play.example.com/" \
+  --github-stats --preview
+```
+
 ## Where images come from
 
 - Studio resolves homepage product images and post front matter (`cover`, `coverImage` or `image`) against the selected commit under `site/`, `public/`, `static/` or the project root. Local linked SVG icons use Chromium when available. External image URLs are ignored.
 - Store product images under `shots/`, `screenshots/` or `playwright/` and include the product name, such as `shots/atlas-desktop.png`. Suffixes like `-gameplay` and `-screenshot` work elsewhere too. If a project has no catalog, ReelHive can use a conventionally named app icon or logo and up to four images from committed shots or screenshots folders.
-- Optionally choose **Extra screenshot folder** or `--media-dir ~/screenshots` for named PNG, WebP or JPEG captures alongside a local site. The folder is read directly, one level deep. ReelHive uses existing screenshots and does not run your project. For a public GitHub URL, use a local checkout for automatic images or add your own stills in review.
+- Optionally choose **Extra screenshot folder** or `--media-dir ~/screenshots` for named PNG, WebP or JPEG captures alongside a local site. The folder is read directly, one level deep.
 - Use stills up to 8 MB, at least 32 pixels per side and up to 20 megapixels. The review holds up to nine stills per gallery and 26 highlights. Missing media falls back to type. [Privacy and local caching](privacy.md#year-in-review) explains what stays on disk.
 
 ## How to read the numbers
 
-- Local Git uses commits reachable from HEAD, including merges, by UTC committer date. Use full checkouts. Public GitHub URLs use the default branch and the unauthenticated commits API. Rate limits or more than 2,000 commits per repository across the analysis period require a local checkout. Public URLs provide history only.
+The selected calendar year runs from January 1 through December 31 or today in UTC. **Include tags, releases and pipeline activity** starts enabled. Turn it off or use `--no-activity` to skip these statistics.
+
+- Local Git counts annotated tags by tagger date and lightweight tags by target commit date. Public GitHub URLs count tags pointing to commits in the selected year’s default-branch history. Repeated tag name and object pairs count once.
+- For local checkouts, enable **Read releases and Actions** or `--github-stats` to use your signed-in GitHub CLI for GitHub origins. Public GitHub URLs use the anonymous API. Published releases exclude drafts and prereleases and use publication time. Workflow counts use run creation time and show successful runs separately. The totals cover records still available from GitHub.
+- Without run data, ReelHive can show commits changing CI configuration for GitHub Actions, GitLab CI, Jenkins, CircleCI, Azure Pipelines, Bitbucket Pipelines and Travis CI. Such commits never count as executions.
+- Missing permissions, request limits or an incomplete tag or release listing are flagged in **Source checks**. Only complete results contribute to totals. ReelHive reads up to ten pages of 100 tags or releases per project and omits the metric when the last page is still full. Zero totals do not receive a celebration card.
+
+
+- Local Git uses commits reachable from HEAD, including merges, by UTC committer date. Use full checkouts. Public GitHub URLs use the default branch and the unauthenticated commits API. Rate limits or more than 2,000 commits per repository across the analysis period require a local checkout.
 - Each commit hash and each active calendar day count once across all repositories. A positive comparison uses the previous year through the same month and day. Without a positive comparison, ReelHive can show the date a commit threshold was reached. A tied peak uses the earliest month.
 - Local site discovery uses the last first-parent snapshot by the end of the selected year or today. Homepage names are catalog entries, not claims about launch dates. ReelHive looks for h3 headings in sections with IDs apps, products, games, tools or open-source in site/index.html or index.html. It shows up to three cards of names per category.
 - Dated HTML, Markdown and MDX files in content/blog, content/journal, content/weekly, content/posts, _posts and blog contribute to the publication counts. Use simple front matter between lines of three hyphens, with a title or headline, ISO date or published date, and optional publication of blog, journal or weekly. Templates, drafts marked draft: true, unpublished entries, future dates and symlinks are skipped. Entries with the same category, date and title count once. Scans are capped at 2,000 files and 16 MB per project.

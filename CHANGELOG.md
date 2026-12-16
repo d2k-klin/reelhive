@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-16
+
+### Added
+- **Year in Review** checks for existing screenshots first, then uses Playwright to capture missing previews from public apps, tools and games. Direct demo links, public GitHub images and offline sample reports are supported.
+- Review Git tags, published GitHub releases, workflow runs and successful runs for the selected year. Local repositories can also show changes to CI configuration. Hosted statistics for local checkouts are opt-in through the GitHub CLI.
+- **Source checks** identifies captured previews, cached images and unavailable data before rendering. Successful previews are cached for 24 hours.
+- The CLI adds `--capture`, `--site-url`, `--product-url`, `--github-stats` and `--no-activity`. See the [Year in Review guide](https://github.com/d2k-klin/reelhive/blob/v0.17.0/docs/year-in-review.md).
+
+### Privacy
+- Studio enables missing screenshot capture by default for repository reviews. Disable capture and hosted activity for a local-only review of local projects. Live previews show the current website, including when you select a past year.
+
 ## [0.16.0] - 2026-12-16
 
 ### Added

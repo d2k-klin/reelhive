@@ -105,6 +105,13 @@
               "title": "Moments",
               "type": "array"
             },
+            "analysis_notes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Analysis Notes",
+              "type": "array"
+            },
             "mr_d": {
               "default": false,
               "title": "Mr D",

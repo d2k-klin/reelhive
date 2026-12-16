@@ -105,6 +105,21 @@ def recap(
     narrate: bool = typer.Option(False, "--narrate", help="Speak the short motivational notes locally."),
     voice: str = typer.Option("af_heart", "--voice", help="Named Kokoro voice."),
     mr_d: bool = typer.Option(False, "--mr-d", help="Include the Mr.D credit."),
+    capture: bool = typer.Option(
+        False, "--capture", help="Fill missing screenshots using public pages and linked public GitHub repositories."
+    ),
+    site_url: str | None = typer.Option(
+        None, "--site-url", help="Public HTTPS site for the project and relative product links. Enables capture."
+    ),
+    product_url: list[str] = typer.Option(
+        [],
+        "--product-url",
+        help="Optional Name=https://example.com/demo for a product missing a screenshot. Repeat as needed.",
+    ),
+    github_stats: bool = typer.Option(
+        False, "--github-stats", help="Read release and Actions totals for GitHub origins with your signed-in gh CLI."
+    ),
+    no_activity: bool = typer.Option(False, "--no-activity", help="Skip tag, release and pipeline statistics."),
     no_portfolio: bool = typer.Option(False, "--no-portfolio", help="Skip site catalogs and publications."),
     no_milestones: bool = typer.Option(False, "--no-milestones", help="Omit commit subjects."),
     preview: bool = typer.Option(False, "--preview", help="Print all cards without rendering."),
@@ -126,6 +141,11 @@ def recap(
             highlights=highlight,
             milestones=not no_milestones,
             portfolio=not no_portfolio,
+            capture=capture or bool(site_url or product_url),
+            product_urls=product_url,
+            site_url=site_url,
+            github_stats=github_stats,
+            activity=not no_activity,
             media_dir=str(media_dir) if media_dir else None,
         )
         config = load_config(config_file)
@@ -140,6 +160,8 @@ def recap(
                 "voice": voice,
             }
         )
+        for note in plan.analysis_notes:
+            console.print(note, markup=False)
         for card in cards(plan):
             console.print(f"{card.kicker + ' · ' if card.kicker else ''}{card.headline} — {card.subline}", markup=False)
             if narrate and card.note:

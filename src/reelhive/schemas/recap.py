@@ -30,6 +30,13 @@ class RecapRequest(BaseModel):
     highlights: list[Highlight] = Field(default_factory=list, max_length=8)
     milestones: bool = True
     portfolio: bool = True
+    capture: bool = False
+    site_url: str | None = Field(None, max_length=512, pattern=r"^https://")
+    product_urls: list[
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=560, pattern=r"^[^=]+?=https://.+")]
+    ] = Field(default_factory=list, max_length=16)
+    github_stats: bool = False
+    activity: bool = True
     media_dir: str | None = Field(None, min_length=1, max_length=512)
 
     @model_validator(mode="after")
@@ -61,6 +68,7 @@ class Recap(BaseModel):
     year: int = Field(ge=1971, le=9998)
     project: Title
     moments: list[Moment] = Field(min_length=1, max_length=26)
+    analysis_notes: list[str] = Field(default_factory=list)
     mr_d: bool = False
     format: Format = "9:16"
     template: Template = "classic"

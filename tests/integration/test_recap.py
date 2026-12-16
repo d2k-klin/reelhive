@@ -107,6 +107,10 @@ date: {"2024" if name == "future" else "2023"}-01-01
 
 def test_public_history_pagination_and_failure(monkeypatch):
     def get(client, url, params):
+        if not url.endswith("/commits"):
+            return httpx.Response(
+                200, request=httpx.Request("GET", url), json={"total_count": 0} if url.endswith("/runs") else []
+            )
         assert url == "https://api.github.com/repos/team/project/commits"
         page = params["page"]
         row = {
@@ -289,3 +293,133 @@ def test_recap_image_upload_preview_and_invalid_input(config):
         preview = client.get(f"{url}/{key}?token=t")
         assert preview.headers["content-type"] == "image/webp"
         assert client.post(url + "?token=t", files={"file": ("a.jpg", b"bad")}).status_code == 422
+
+
+def test_year_activity_dates_pipeline_changes_and_shared_tags(tmp_path):
+    project = tmp_path / "atlas"
+    project.mkdir()
+    git(project, "init", "-q")
+    commit(project, "First step", "2022-12-30")
+    git(project, "tag", "old")
+    git(project, "tag", "-a", "v1", "-m", "Published", day="2023-01-01")
+    ci = project / ".github/workflows"
+    ci.mkdir(parents=True)
+    (ci / "tests.yml").write_text("name: Tests")
+    commit(project, "Set up checks", "2023-12-31")
+    git(project, "tag", "v2")
+    commit(project, "Next", "2024-01-01")
+    git(project, "tag", "later")
+    git(tmp_path, "clone", "-q", str(project), "copy")
+    sources = [str(project), str(tmp_path / "copy")]
+    plan = analyze(RecapRequest(year=2023, repos=sources))
+    assert [(m.kicker, m.headline) for m in plan.moments] == [
+        ("Behind the scenes", "1"),
+        ("Git tags", "2"),
+        ("Continuous integration", "1"),
+    ]
+    assert "configuration" in plan.moments[-1].subline
+    assert len(analyze(RecapRequest(year=2023, repos=sources, activity=False)).moments) == 1
+
+
+def test_hosted_year_activity_is_optional_and_release_dates_are_utc(monkeypatch, tmp_path):
+    from reelhive.core import recap_stats
+
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "remote", "add", "origin", "git@github.com:team/atlas.git")
+    commit(tmp_path, "First change", "2023-02-01")
+
+    def get(repo, endpoint, params, signed_in):
+        assert signed_in and repo == "team/atlas"
+        if endpoint == "releases":
+            return [
+                {"id": i, "published_at": stamp, "draft": i == 3, "prerelease": i == 4}
+                for i, stamp in enumerate(
+                    [
+                        "2022-12-31T23:59:59Z",
+                        "2024-01-01T00:01:00+02:00",
+                        "2024-01-01T00:00:00Z",
+                        "2023-01-01T00:00:00Z",
+                        "2023-01-01T00:00:00Z",
+                    ]
+                )
+            ]
+        assert endpoint == "actions/runs" and params["created"] == "2023-01-01..2023-12-31"
+        return {"total_count": 1380 if params.get("status") == "success" else 1400}
+
+    monkeypatch.setattr(recap_stats, "github_get", get)
+    values = RecapRequest(year=2023, repos=[str(tmp_path)])
+    assert not analyze(values).analysis_notes
+    values.github_stats = True
+    plan = analyze(values)
+    assert [(m.kicker, m.headline) for m in plan.moments[-2:]] == [("Shipped", "1"), ("GitHub Actions", "1,400")]
+    assert "1,380 successful" in plan.moments[-1].subline
+
+    def missing(*args):
+        raise FileNotFoundError()
+
+    monkeypatch.setattr(recap_stats, "github_get", missing)
+    partial = analyze(values)
+    assert len(partial.moments) == 1 and len(partial.analysis_notes) == 2
+    assert all("unavailable" in note for note in partial.analysis_notes)
+
+
+def test_portfolio_capture_only_fills_unmatched_products(monkeypatch, tmp_path):
+    from io import BytesIO
+
+    from PIL import Image
+
+    from reelhive.core import recap_capture
+
+    git(tmp_path, "init", "-q")
+    (tmp_path / "index.html").write_text("""
+    <link rel="canonical" href="https://studio.example">
+    <section id="apps"><article><h3>Atlas</h3><a href="/atlas">Try</a></article></section>
+    <section id="games"><article><h3>Island</h3><a href="/info">Play</a></article></section>
+    <section id="tools"><article><a href="/sun"><h3>Sun</h3></a></article></section>
+    """)
+    shots = tmp_path / "shots"
+    shots.mkdir()
+    Image.new("RGB", (120, 80), "red").save(shots / "atlas.png")
+    commit(tmp_path, "Published", "2023-01-01")
+    seen = []
+
+    def screenshot(url):
+        seen.append(url)
+        stream = BytesIO()
+        Image.new("RGB", (120, 80), "blue").save(stream, "PNG")
+        return stream.getvalue()
+
+    monkeypatch.setattr(recap_capture, "screenshot", screenshot)
+    req = RecapRequest(year=2023, repos=[str(tmp_path)], product_urls=["Island=https://play.example/"])
+    analyze(req, tmp_path / "out")
+    assert not seen
+    req.capture = True
+    plan = analyze(req, tmp_path / "out")
+    assert seen == ["https://play.example/", "https://studio.example/sun"]
+    assert all(m.images for m in plan.moments if m.kicker == "On our site")
+    assert "https://" not in plan.model_dump_json()
+    assert len(plan.analysis_notes) == 2
+    cached = analyze(req, tmp_path / "out")
+    assert len(seen) == 2 and cached.moments == plan.moments
+    assert all("cached preview" in note for note in cached.analysis_notes)
+
+
+def test_public_tags_use_current_commits_and_skip_partial_totals(monkeypatch):
+    from datetime import date
+
+    from reelhive.core import recap_stats
+
+    def get(repo, endpoint, params, signed_in):
+        assert not signed_in
+        if endpoint == "tags":
+            return [{"name": "v2", "commit": {"sha": "a"}}, {"name": "v1", "commit": {"sha": "b"}}]
+        if endpoint == "releases":
+            return [{"id": 1, "draft": False, "prerelease": False, "published_at": "2023-06-02T12:00:00Z"}] * 100
+        return {"total_count": 0}
+
+    monkeypatch.setattr(recap_stats, "github_get", get)
+    activity = recap_stats.Activity(date(2023, 12, 31))
+    activity.hosted("team/atlas", {"a"})
+    activity.hosted("Team/ATLAS", {"a"})
+    assert activity.tags == {("v2", "a")} and activity.releases == 0
+    assert any("release data unavailable" in message for message in activity.notes)

@@ -14,7 +14,7 @@
 
 ## Year in Review
 
-Open **Year in Review** in Studio or run `uv run reelhive recap --repo . --highlight "Hosted our first meetup"`. Combine several projects, local site catalogs, publications and personal wins in a landscape Showcase video. Review the suggested icons, screenshots, post covers and numbers, then choose a soundtrack and edit short motivational voice lines. Both music and narration are optional. [See the guide](docs/year-in-review.md).
+Open **Year in Review** in Studio or run `uv run reelhive recap --repo . --highlight "Hosted our first meetup"`. Combine several projects, local site catalogs, publications and personal wins in a landscape Showcase video. Review icons, covers, Git tags, releases and pipeline activity. Playwright can fill missing screenshots from public demos. Choose a soundtrack and edit short motivational voice lines. Both music and narration are optional. [See the guide](docs/year-in-review.md).
 
 ## What ReelHive does
 
