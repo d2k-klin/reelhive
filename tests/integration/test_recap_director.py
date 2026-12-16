@@ -11,7 +11,7 @@ from typer.testing import CliRunner
 from reelhive.agents import recap_director as director
 from reelhive.cli import app
 from reelhive.config import Config, Tiers
-from reelhive.core.recap import analyze
+from reelhive.core.recap import analyze, configured_director
 from reelhive.core.service import Service
 from reelhive.core.workspace import Workspace
 from reelhive.nodes.recap_node import cards
@@ -105,6 +105,44 @@ def test_no_provider_by_default_and_visible_fallback(monkeypatch, error):
     assert result.moments == local.moments
 
 
+@pytest.mark.parametrize(
+    "config",
+    [
+        Config(),
+        Config(models={}),
+        Config(nodes={"script": "ollama"}, models={"claude": Tiers(strong="other", fast="fast")}),
+        Config(models={"claude": Tiers(strong="  ", fast="fast")}),
+    ],
+)
+def test_missing_script_model_stays_local(config, monkeypatch):
+    async def unexpected(*args):
+        pytest.fail("No model should be called")
+
+    monkeypatch.setattr(director, "propose", unexpected)
+    assert configured_director(config) is None
+    result = analyze(RecapRequest(highlights=["Team day"]), config=config)
+    assert result.director_status is None and result.moments[0].subline == "Team day"
+
+
+def test_configured_strong_tier_falls_back_automatically(monkeypatch):
+    config = Config(tier_providers={"strong": "copilot"}, models={"copilot": Tiers(strong="chosen", fast="small")})
+    assert configured_director(config) == "copilot · chosen"
+    calls = []
+
+    async def unavailable(config, provider, prompt):
+        calls.append(provider)
+        raise TimeoutError
+
+    monkeypatch.setattr(director, "propose", unavailable)
+    req = RecapRequest(highlights=["Team day"])
+    result = analyze(req, config=config)
+    req.creative_director = False
+    local = analyze(req, config=config)
+    assert calls == ["copilot"]
+    assert "timed out" in result.director_status
+    assert result.moments == local.moments and local.director_status is None
+
+
 def test_studio_script_override_and_snapshot(tmp_path, monkeypatch):
     model = FakeModel({"Direction": DRAFT})
     selected = []
@@ -120,9 +158,8 @@ def test_studio_script_override_and_snapshot(tmp_path, monkeypatch):
     ws = Workspace(cfg, service_factory=lambda c: Service(c, spec_only=True))
     with TestClient(create_app(workspace=ws, token="t"), base_url="http://127.0.0.1") as client:
         client.headers["origin"] = "http://127.0.0.1"
-        result = client.post(
-            "/api/recaps/analyze?token=t", json={"highlights": ["Music", "Games"], "creative_director": True}
-        )
+        assert client.get("/api/recaps/director?token=t").json() == "ollama · director"
+        result = client.post("/api/recaps/analyze?token=t", json={"highlights": ["Music", "Games"]})
         data = result.json()
         assert "ollama · director" in data["director_status"]
         assert [m["subline"] for m in data["moments"]] == ["Games", "Music"]
@@ -144,21 +181,15 @@ def test_cli_copilot_uses_selected_model_and_text_only(tmp_path, monkeypatch):
     monkeypatch.setattr("reelhive.providers.copilot.node.structured", submit)
     config = tmp_path / "settings.yaml"
     config.write_text("provider: copilot\nmodels: {copilot: {strong: chosen, fast: fast}}")
+    args = ["recap", "--config", str(config), "--highlight", "First demo", "--highlight", "Studio", "--preview"]
+    automatic = CliRunner().invoke(app, args)
+    assert automatic.exit_code == 0 and "copilot · chosen" in automatic.stdout
+    assert json.loads(calls.pop()["prompt"])["focus"] == ""
+    local = CliRunner().invoke(app, [*args, "--no-director", "--direction", "Ignored"])
+    assert local.exit_code == 0 and "First demo" in local.stdout and not calls
     result = CliRunner().invoke(
         app,
-        [
-            "recap",
-            "--config",
-            str(config),
-            "--highlight",
-            "First demo",
-            "--highlight",
-            "Studio",
-            "--preview",
-            "--direction",
-            "Thank contributors",
-            "--narrate",
-        ],
+        [*args, "--direction", "Thank contributors", "--narrate"],
     )
     assert result.exit_code == 0 and "copilot · chosen" in result.stdout
     assert "curiosity" in result.stdout

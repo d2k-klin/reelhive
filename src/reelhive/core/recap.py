@@ -115,9 +115,23 @@ def milestones(commits: list[Commit]) -> Iterator[Moment]:
         yield moment
 
 
+def configured_director(config: Config) -> str | None:
+    """Resolve the script model without contacting a provider or opting in a fresh install."""
+    if "models" not in config.model_fields_set:
+        return None  # Config() supplies example Claude model names.
+    provider = config.provider_for("script", "strong")
+    tiers = config.models.get(provider)
+    if not tiers or not tiers.strong.strip():
+        return None
+    return f"{provider} · {tiers.strong}"
+
+
 def analyze(request: RecapRequest, root: Path = Path("runs"), *, config: Config | None = None) -> Recap:
     plan = collect(request, root)
-    if not request.creative_director:
+    enabled = request.creative_director
+    if enabled is None:
+        enabled = config is not None and configured_director(config) is not None
+    if not enabled:
         return plan
 
     from reelhive.agents.recap_director import direct

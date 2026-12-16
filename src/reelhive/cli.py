@@ -119,10 +119,12 @@ def recap(
     github_stats: bool = typer.Option(
         False, "--github-stats", help="Read release and Actions totals for GitHub origins with your signed-in gh CLI."
     ),
-    director: bool = typer.Option(
-        False, "--director", help="Ask the selected script model to direct the analyzed highlights."
+    director: bool | None = typer.Option(
+        None,
+        "--director/--no-director",
+        help="Send recap text to the configured script model by default. Use --no-director for the local template.",
     ),
-    direction: str = typer.Option("", "--direction", help="Editorial focus for the AI director. Enables --director."),
+    direction: str = typer.Option("", "--direction", help="Creative focus. Enables AI unless --no-director is set."),
     no_activity: bool = typer.Option(False, "--no-activity", help="Skip tag, release and pipeline statistics."),
     no_portfolio: bool = typer.Option(False, "--no-portfolio", help="Skip site catalogs and publications."),
     no_milestones: bool = typer.Option(False, "--no-milestones", help="Omit commit subjects."),
@@ -143,7 +145,7 @@ def recap(
             project=project,
             repos=repo,
             highlights=highlight,
-            creative_director=director or bool(direction),
+            creative_director=True if direction and director is None else director,
             direction=direction,
             milestones=not no_milestones,
             portfolio=not no_portfolio,

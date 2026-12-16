@@ -226,6 +226,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recaps/director": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recap Director */
+        get: operations["recap_director_api_recaps_director_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/recaps/analyze": {
         parameters: {
             query?: never;
@@ -2360,9 +2377,9 @@ export interface components {
             highlights?: string[];
             /**
              * Creative Director
-             * @default false
+             * @description Use the configured script model by default. Set false for template-only planning.
              */
-            creative_director: boolean;
+            creative_director?: boolean | null;
             /**
              * Direction
              * @default
@@ -3557,6 +3574,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recap_director_api_recaps_director_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string | null;
                 };
             };
         };

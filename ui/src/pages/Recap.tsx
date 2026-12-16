@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useMutation, useQuery} from '@tanstack/react-query';
 import {ArrowRight, ArrowUp, ArrowDown, Plus, Trash2, X} from 'lucide-react';
-import {ApiError, apiUrl, request, type Config, type Run} from '../api/client';
+import {ApiError, apiUrl, request, type Run} from '../api/client';
 import type {components} from '../api/schema';
 import {ErrorNote, Field} from '../components/common';
 import './recap.css';
@@ -30,12 +30,13 @@ export function RecapPage() {
   const [year,setYear] = useState(String(copy?.year || currentYear));
   const [repos,setRepos] = useState('');
   const [notes,setNotes] = useState('');
-  const [director,setDirector] = useState(false);
+  const [directorChoice,setDirectorChoice] = useState<boolean>();
   const [direction,setDirection] = useState('');
-  const settings = useQuery({queryKey:['settings'],queryFn:()=>request<Config>('/settings'),enabled:director});
-  const config = settings.data;
-  const provider = config?.nodes?.script || config?.tier_providers?.strong || config?.provider;
-  const model = provider && config?.models?.[provider]?.strong;
+  const directorModel = useQuery({
+    queryKey:['recap-director'],queryFn:()=>request<string|null>('/recaps/director'),
+    enabled:!plan,retry:false,gcTime:0,refetchOnWindowFocus:false,
+  });
+  const director = directorChoice ?? !!directorModel.data;
   const [capture,setCapture] = useState(true);
   const [siteUrl,setSiteUrl] = useState('');
   const [productUrls,setProductUrls] = useState('');
@@ -131,17 +132,17 @@ export function RecapPage() {
             <small>Local Git provides tags and changes to CI files. GitHub provides published releases and workflow runs. Public repository URLs use GitHub’s API. Check commit subjects before sharing.</small>
           </>}
           <div className="recap-director">
-            <label className="check"><input type="checkbox" checked={director} onChange={e=>setDirector(e.target.checked)}/>Use AI creative director</label>
+            <label className="check"><input type="checkbox" checked={director} disabled={directorModel.isPending} onChange={e=>setDirectorChoice(e.target.checked)}/>Use AI creative director</label>
             {director ? <>
-              <small>{model ? <strong>{provider} · {model}</strong> : 'Script model from Settings'} will receive your project name, year, focus, card text (including milestones and personal highlights) and image numbers. Images stay local.</small>
+              <small><strong>{directorModel.data || 'Script model from Settings'}</strong> will receive your project name, year, focus, card text (including milestones and personal highlights) and image numbers. Images stay local. If direction fails, you’ll get the local template.</small>
               <Field label="Creative focus" hint="Optional. The director chooses the story order, cover images and short voice lines. Source numbers stay unchanged.">
                 <textarea rows={2} maxLength={240} placeholder="Thank our contributors and build toward the community launch." value={direction} onChange={e=>setDirection(e.target.value)}/>
               </Field>
-            </> : <small>Use the local template, or turn this on for a personalized story and narrator notes.</small>}
+            </> : <small>{directorModel.isPending?'Checking model settings…':directorModel.isError?'Couldn’t load model settings. Using the local template.':'Using the local template. No recap text will be sent to a model.'}</small>}
           </div>
           {analyze.isPending&&<small role="status">{director?'Collecting highlights and directing your story…':portfolio&&capture&&repos.trim()?'Reading project history and collecting previews…':'Reading highlights…'}</small>}
           <ErrorNote error={message(analyze.error)}/>
-          <button disabled={!repos.trim()&&!notes.trim()}>{analyze.isPending?'Analyzing…':'Review highlights'} <ArrowRight size={17}/></button>
+          <button disabled={directorModel.isPending||(!repos.trim()&&!notes.trim())}>{analyze.isPending?'Analyzing…':'Review highlights'} <ArrowRight size={17}/></button>
         </fieldset>
       </form> : <form onSubmit={event=>{event.preventDefault();render.mutate(plan);}}>
         <fieldset disabled={render.isPending||upload.isPending}>

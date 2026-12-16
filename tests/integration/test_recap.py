@@ -136,7 +136,8 @@ def test_public_history_pagination_and_failure(monkeypatch):
         analyze(request)
 
 
-def test_notes_only_cli_and_invalid_sources(tmp_path):
+def test_notes_only_cli_and_invalid_sources(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # Do not pick up a developer's configured model.
     result = CliRunner().invoke(
         app, ["recap", "--year", "2023", "--preview", "--highlight", "First demo", "--highlight", "First sale"]
     )

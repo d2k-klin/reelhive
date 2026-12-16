@@ -35,6 +35,15 @@ The small **?** icons explain unfamiliar controls and the consequences of action
 
 ![Contextual help in the studio](ui-guide/06-contextual-help.png)
 
+## Create a Year Wrapped video
+
+1. Open **Year in Review** in the sidebar. Choose the year, add local Git folders or public GitHub URLs and enter any personal highlights, one per line. Highlights alone work too.
+2. Check **Use AI creative director** before analysis. It starts on if a script model is configured. Leave it on to give the model your card text and optional **Creative focus**, or clear it for a local draft. If the model fails, you can keep working with the local template.
+3. Choose **Review highlights**. Verify the source checks, numbers, screenshots and cover images. Move cards, edit the narration, choose a soundtrack or turn off music and voice. Mr.D credits are optional.
+4. Choose **Create year in review**. Open the finished video in **Runs** to download it or edit the saved highlights without another model request.
+
+See the [Year in Review guide](year-in-review.md) for examples, screenshot capture, statistics and privacy settings.
+
 ## 2. Create a video brief
 
 Choose **New video** in the sidebar. The first screen collects the content, format, voice, visual direction, and amount of review you want.

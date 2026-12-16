@@ -11,9 +11,10 @@
 | `05-settings.png` | Providers and settings |
 | `06-contextual-help.png` | Focused explanation beside an unfamiliar control |
 | `07-production-progress.png` | Compact run heading and responsive production stages |
+| `08-year-in-review.png` | Year Wrapped sources, configured director and creative focus |
 
 ## Updating
 
 Retake a screenshot when its screen changes visibly: run `reelhive ui`, use either theme at 1440×1000, and keep the same file name so the guide's links keep working. Keep each PNG under about 200 KB.
 
-Tutorial screenshots use the throwaway fake-agent server (`ui/tests/e2e/serve.py --fake`) and sample content, never user credentials or private run files.
+Use a throwaway workspace with sample content. For run history, use the fake-agent server (`ui/tests/e2e/serve.py --fake`). For Year in Review, configure a script model and capture the form before submitting it. Keep credentials and private run files out of screenshots.
