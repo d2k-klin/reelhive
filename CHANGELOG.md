@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-16
+
+### Added
+- **Year in Review** can use your selected script model as a creative director. Give it an optional focus and review the proposed order, cover images, short narration, thank-you and toast. The local template remains the default.
+- Source cards, charts and statistics come from the analyzer. The director references existing cards and images by number. An unavailable model or invalid draft falls back to the local template with a visible notice.
+- Enable direction in Studio or use `reelhive recap --director --narrate`. See the [guide](https://github.com/d2k-klin/reelhive/blob/v0.18.0/docs/year-in-review.md#optional-ai-creative-director) for privacy, customization and CLI examples.
+
+### Changed
+- Updated the GitHub Copilot SDK, Studio and renderer dependencies. Supported Node.js versions are 22.x from 22.22.2, 24.x from 24.15.0, and 26 or newer. The doctor command checks these versions.
+- Storyboard scene buttons expose their visible text to assistive technology. The release job verifies the tag commit is on main before publishing.
+
 ## [0.17.0] - 2026-12-16
 
 ### Added

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import calendar
 import re
 from collections.abc import Iterator
@@ -10,6 +11,7 @@ from pathlib import Path
 
 import httpx
 
+from reelhive.config import Config, load_config
 from reelhive.core.portfolio import Portfolio
 from reelhive.core.recap_capture import Fallback
 from reelhive.core.recap_git import git
@@ -113,7 +115,17 @@ def milestones(commits: list[Commit]) -> Iterator[Moment]:
         yield moment
 
 
-def analyze(request: RecapRequest, root: Path = Path("runs")) -> Recap:
+def analyze(request: RecapRequest, root: Path = Path("runs"), *, config: Config | None = None) -> Recap:
+    plan = collect(request, root)
+    if not request.creative_director:
+        return plan
+
+    from reelhive.agents.recap_director import direct
+
+    return asyncio.run(direct(plan, config or load_config(), request.direction))
+
+
+def collect(request: RecapRequest, root: Path) -> Recap:
     year = request.year
     end = min(date(year, 12, 31), datetime.now(UTC).date())
     extra = Path(request.media_dir).expanduser() if request.media_dir else None

@@ -119,6 +119,10 @@ def recap(
     github_stats: bool = typer.Option(
         False, "--github-stats", help="Read release and Actions totals for GitHub origins with your signed-in gh CLI."
     ),
+    director: bool = typer.Option(
+        False, "--director", help="Ask the selected script model to direct the analyzed highlights."
+    ),
+    direction: str = typer.Option("", "--direction", help="Editorial focus for the AI director. Enables --director."),
     no_activity: bool = typer.Option(False, "--no-activity", help="Skip tag, release and pipeline statistics."),
     no_portfolio: bool = typer.Option(False, "--no-portfolio", help="Skip site catalogs and publications."),
     no_milestones: bool = typer.Option(False, "--no-milestones", help="Omit commit subjects."),
@@ -139,6 +143,8 @@ def recap(
             project=project,
             repos=repo,
             highlights=highlight,
+            creative_director=director or bool(direction),
+            direction=direction,
             milestones=not no_milestones,
             portfolio=not no_portfolio,
             capture=capture or bool(site_url or product_url),
@@ -150,7 +156,7 @@ def recap(
         )
         config = load_config(config_file)
         plan = Recap.model_validate(
-            analyze(request, config.runs_dir).model_dump()
+            analyze(request, config.runs_dir, config=config).model_dump()
             | {
                 "mr_d": mr_d,
                 "format": format,
@@ -160,6 +166,8 @@ def recap(
                 "voice": voice,
             }
         )
+        if plan.director_status:
+            console.print(plan.director_status, markup=False)
         for note in plan.analysis_notes:
             console.print(note, markup=False)
         for card in cards(plan):

@@ -21,7 +21,10 @@ def cards(plan: Recap) -> list[Moment]:
     # Sample across chapters so the cover includes both products and publications.
     groups = [m.images or ([m.icon] if m.icon else []) for m in plan.moments]
     gallery = list(dict.fromkeys(image for group in groups for image in group))
-    if len(gallery) > 6:
+    selected = [key for key in plan.cover_images if key in gallery]
+    if selected:
+        gallery = selected
+    elif len(gallery) > 6:
         gallery = [gallery[round(i * (len(gallery) - 1) / 5)] for i in range(6)]
     return [
         Moment(headline=str(plan.year), subline=plan.project, images=gallery[:6], note=plan.opening_note),

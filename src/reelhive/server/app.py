@@ -234,7 +234,7 @@ def create_app(
     def analyze_recap(value: RecapRequest) -> Recap:
         from reelhive.core.recap import analyze
 
-        return analyze(value, ws.root)
+        return analyze(value, ws.root, config=ws.config)
 
     @app.get("/api/recaps/media/{key}")
     def recap_media(key: str):
