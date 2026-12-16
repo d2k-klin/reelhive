@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-16
+
+### Added
+- [Local evaluations](https://github.com/d2k-klin/reelhive/blob/v0.21.0/evals/README.md) can use GitHub Copilot to generate drafts and score them without an Anthropic API key. Run `make eval-smoke` for five briefs or `make eval-gate` to compare all 24 with the saved baseline. Both commands use Copilot quota.
+
+### Changed
+- GitHub Actions uses fake providers. CI runs one job per PR revision with a ten-minute limit and cancels superseded runs. Python 3.11 and checks on direct pushes are available by manual dispatch.
+- The music agent now gets specific guidance for Cheerful, Professional and Happy tracks.
+
+Use the [source installation guide](https://github.com/d2k-klin/reelhive/blob/v0.21.0/docs/getting-started.md) to include the evaluation harness, music library and renderer.
+
 ## [0.20.0] - 2026-12-16
 
 ### Added

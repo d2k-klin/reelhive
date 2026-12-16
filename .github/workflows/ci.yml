@@ -1,76 +1,49 @@
 name: CI
 
-# Fakes only: no API keys, no Kokoro model download, no real render (those run with `pytest -m slow`).
+# One run per PR revision. Dispatch manually for direct pushes or Python 3.11.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      python:
+        description: Python version
+        type: choice
+        options: ["3.12", "3.11"]
+        default: "3.12"
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  lint:
+  checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      UV_NO_SYNC: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.12"
-      - run: pip install uv && uv sync --all-extras --frozen
-      - name: Ruff lint
-        run: uv run ruff check .
-      - name: Ruff format check
-        run: uv run ruff format --check .
-      - name: mypy
-        run: uv run mypy
-
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.11", "3.12"]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ matrix.python-version }}
-      - run: pip install uv && uv sync --all-extras --frozen --python ${{ matrix.python-version }}
-      - run: uv run playwright install --with-deps chromium
-      - name: Test (unit, graph integration, capture, schema contract)
-        run: uv run pytest --cov --cov-report=term-missing --cov-fail-under=85
-
-  renderer:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          python-version: ${{ inputs.python || '3.12' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      - run: npm ci
-        env:
-          PUPPETEER_SKIP_DOWNLOAD: "true" # vitest never launches a browser
-      - name: Typecheck
-        run: npx -w renderer tsc --noEmit
-      - name: vitest
-        run: npm test -w renderer
-      - name: UI build and tests
-        run: npm run build -w ui && npm test -w ui
-
-  ui-e2e:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "22"
+          cache: npm
       - run: pip install uv && uv sync --all-extras --frozen
       - run: npm ci
         env:
           PUPPETEER_SKIP_DOWNLOAD: "true"
-      - run: npx -w ui playwright install --with-deps chromium
-      - name: Studio end to end + accessibility (axe, light and dark)
-        run: npm run build -w ui && npm run test:e2e -w ui
+      - name: Lint, typecheck and build Studio
+        run: make lint
+      - name: Install headless Chromium for Python and Node
+        run: |
+          uv run playwright install --with-deps --only-shell chromium
+          npx -w ui playwright install --only-shell chromium
+      - name: Test with fake providers and check coverage
+        run: make test
+      - name: Studio browser and accessibility tests
+        run: npm run test:e2e -w ui

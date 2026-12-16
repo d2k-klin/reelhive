@@ -18,7 +18,7 @@ from strands.models.model import Model
 
 from evals.harness import DATASET, EstimateTTS, PromptRecorder, load_set, serve_site
 from evals.metrics.deterministic import node_stats, score_spec
-from evals.metrics.judge import judge_run, judge_suggestions
+from evals.metrics.judge import Judge, judge_run, judge_suggestions
 from reelhive.config import Config
 from reelhive.core.events import Event
 from reelhive.core.service import Service
@@ -58,7 +58,7 @@ TOLERANCE = 0.05  # prompt changes may not drop a gated metric by more than 5% (
 
 
 async def eval_brief(
-    provider: str, name: str, brief: Brief, config: Config, models: dict[str, Model], judge: Model | None
+    provider: str, name: str, brief: Brief, config: Config, models: dict[str, Model], judge: Judge | None
 ) -> dict[str, Any]:
     events: list[Event] = []
     service = Service(config, models, EstimateTTS(), spec_only=True, image_generator=PromptRecorder())
@@ -113,7 +113,9 @@ def gate(current: dict[str, dict[str, Any]], baseline: dict[str, dict[str, Any]]
             problems.append(f"{provider}: generated images in product UI scenes ({now['product_ui_generated']})")
         for key, label, higher in METRICS:
             before, after = baseline[provider].get(key), now.get(key)
-            if higher and before is not None and after is not None and after < before * (1 - TOLERANCE):
+            if higher and before is not None and after is None:
+                problems.append(f"{provider}: missing metric {label}")
+            elif higher and before is not None and after < before * (1 - TOLERANCE):
                 problems.append(f"{provider}: {label} fell from {before:g} to {after:g} (more than 5%)")
     return problems
 
@@ -122,7 +124,7 @@ async def run_eval_async(
     providers: list[str],
     config: Config,
     set_name: str = "core",
-    judge: Model | None = None,
+    judge: Judge | None = None,
     out_dir: Path = Path("evals/reports"),
     models_for: Callable[[str], dict[str, Model]] | None = None,
     concurrency: int = 4,
@@ -132,7 +134,13 @@ async def run_eval_async(
 
     stamp = datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
     report_dir = out_dir / f"{stamp}_{set_name}"
-    configs = {p: config.model_copy(update={"provider": p, "runs_dir": report_dir / "runs" / p}) for p in providers}
+    # Evaluate each provider in isolation, regardless of Studio's mixed-provider routing.
+    configs = {
+        p: config.model_copy(
+            update={"provider": p, "nodes": {}, "tier_providers": {}, "runs_dir": report_dir / "runs" / p}
+        )
+        for p in providers
+    }
     # Fail fast on a misconfigured provider before spending anything.
     models = {p: (models_for or (lambda p: build_models(configs[p])))(p) for p in providers}
     limit = asyncio.Semaphore(concurrency)

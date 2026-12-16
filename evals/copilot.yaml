@@ -1,0 +1,6 @@
+# Match the model used for the local reference scores in baselines/copilot-core.json.
+provider: copilot
+models:
+  copilot:
+    strong: claude-haiku-5.5
+    fast: claude-haiku-5.5

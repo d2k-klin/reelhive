@@ -1,4 +1,4 @@
-.PHONY: setup test test-ui test-slow lint schema demo eval eval-baseline
+.PHONY: setup test test-ui test-slow lint schema demo eval eval-baseline eval-gate eval-smoke
 
 setup:  ## Python deps, renderer deps and the headless browser Revideo renders with
 	uv sync --extra dev $(EXTRAS)
@@ -33,8 +33,17 @@ schema:  ## regenerate renderer/src/spec.schema.json from the Pydantic models
 demo:
 	uv run reelhive run examples/briefs/low.yaml
 
-eval:  ## compare providers on the core set (spec only: no video, no paid images); PROVIDERS=claude,bedrock
-	uv run reelhive eval --providers $(or $(PROVIDERS),claude) --set core
+eval:  ## compare providers from config.yaml or set PROVIDERS=claude,bedrock and JUDGE=copilot
+	uv run reelhive eval $(if $(PROVIDERS),--providers $(PROVIDERS)) $(if $(JUDGE),--judge $(JUDGE)) --set core
 
-eval-baseline:  ## record the Claude core-set baseline the eval gate compares against; commit the file
-	uv run reelhive eval --providers claude --set core --save-baseline evals/baselines/claude-core.json
+COPILOT_EVAL = uv run --frozen --extra copilot reelhive eval --config evals/copilot.yaml --providers copilot --judge copilot
+COPILOT_BASELINE = evals/baselines/copilot-core.json
+
+eval-baseline:  ## record a reviewed Copilot baseline
+	$(COPILOT_EVAL) --set core --save-baseline $(COPILOT_BASELINE)
+
+eval-gate:  ## compare the core set with the checked-in Copilot baseline
+	$(COPILOT_EVAL) --set core --baseline $(COPILOT_BASELINE)
+
+eval-smoke:  ## run the five-brief Copilot evaluation
+	$(COPILOT_EVAL) --set smoke

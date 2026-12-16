@@ -21,8 +21,7 @@ The per-run facts (brief, beats, limits, target word count, failures) are added 
 ## Changing a prompt
 
 1. Edit the file. Keep instructions concrete and say how to use the output tool.
-2. Run the core eval against the baseline:
-   `uv run reelhive eval --providers claude --set core --baseline evals/baselines/claude-core.json`
-3. A drop of more than 5% on any gated metric fails. If the trade-off is intended, refresh the baseline in the same PR (`make eval-baseline`) and explain why.
+2. Run `make test` with fake providers, as CI does.
+3. For an optional live comparison, run `make eval-gate` locally. This uses Copilot quota. Review any regression over 5% and explain intentional changes in the PR.
 
-CI runs the same gate (`.github/workflows/eval-gate.yml`) on every PR that touches this folder.
+See [local evaluation](../../../../evals/README.md) for the model configuration and baseline.

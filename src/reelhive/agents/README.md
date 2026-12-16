@@ -31,4 +31,4 @@
 
 - Agents never write renderer code or files outside their `apply`; they fill typed models.
 - Never hardcode model names; tiers map to models in `config.yaml`.
-- A prompt change can make videos worse. Run `reelhive eval` against the baseline before merging (CI's eval gate does this on PRs).
+- Use fake providers in CI. To measure a prompt change with Copilot, optionally run `make eval-gate` locally.
