@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.17.0"
+    "version": "0.18.0"
   },
   "paths": {
     "/api/health": {
@@ -5094,6 +5094,26 @@
             "type": "array",
             "title": "Analysis Notes"
           },
+          "director_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Director Status"
+          },
+          "cover_images": {
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Cover Images"
+          },
           "mr_d": {
             "type": "boolean",
             "title": "Mr D",
@@ -5227,6 +5247,17 @@
             "type": "array",
             "maxItems": 8,
             "title": "Highlights"
+          },
+          "creative_director": {
+            "type": "boolean",
+            "title": "Creative Director",
+            "default": false
+          },
+          "direction": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Direction",
+            "default": ""
           },
           "milestones": {
             "type": "boolean",

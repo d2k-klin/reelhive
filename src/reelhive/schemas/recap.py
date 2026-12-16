@@ -28,6 +28,8 @@ class RecapRequest(BaseModel):
         default_factory=list, max_length=10
     )
     highlights: list[Highlight] = Field(default_factory=list, max_length=8)
+    creative_director: bool = False
+    direction: str = Field("", max_length=240)
     milestones: bool = True
     portfolio: bool = True
     capture: bool = False
@@ -69,6 +71,8 @@ class Recap(BaseModel):
     project: Title
     moments: list[Moment] = Field(min_length=1, max_length=26)
     analysis_notes: list[str] = Field(default_factory=list)
+    director_status: str | None = None
+    cover_images: list[MediaId] = Field(default_factory=list, max_length=6)
     mr_d: bool = False
     format: Format = "9:16"
     template: Template = "classic"

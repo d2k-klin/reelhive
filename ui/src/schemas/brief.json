@@ -112,6 +112,27 @@
               "title": "Analysis Notes",
               "type": "array"
             },
+            "director_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Director Status"
+            },
+            "cover_images": {
+              "items": {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              "maxItems": 6,
+              "title": "Cover Images",
+              "type": "array"
+            },
             "mr_d": {
               "default": false,
               "title": "Mr D",

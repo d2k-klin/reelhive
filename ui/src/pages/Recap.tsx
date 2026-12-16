@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useMutation, useQuery} from '@tanstack/react-query';
 import {ArrowRight, ArrowUp, ArrowDown, Plus, Trash2, X} from 'lucide-react';
-import {ApiError, apiUrl, request, type Run} from '../api/client';
+import {ApiError, apiUrl, request, type Config, type Run} from '../api/client';
 import type {components} from '../api/schema';
 import {ErrorNote, Field} from '../components/common';
 import './recap.css';
@@ -30,6 +30,12 @@ export function RecapPage() {
   const [year,setYear] = useState(String(copy?.year || currentYear));
   const [repos,setRepos] = useState('');
   const [notes,setNotes] = useState('');
+  const [director,setDirector] = useState(false);
+  const [direction,setDirection] = useState('');
+  const settings = useQuery({queryKey:['settings'],queryFn:()=>request<Config>('/settings'),enabled:director});
+  const config = settings.data;
+  const provider = config?.nodes?.script || config?.tier_providers?.strong || config?.provider;
+  const model = provider && config?.models?.[provider]?.strong;
   const [capture,setCapture] = useState(true);
   const [siteUrl,setSiteUrl] = useState('');
   const [productUrls,setProductUrls] = useState('');
@@ -70,7 +76,8 @@ export function RecapPage() {
   });
   const showcase = plan?.template!=='classic';
   const art = [...new Set(plan?.moments.flatMap(m=>m.images?.length?m.images:m.icon?[m.icon]:[])??[])];
-  const cover = art.length>6 ? Array.from({length:6},(_,i)=>art[Math.round(i*(art.length-1)/5)]) : art;
+  const picked = plan?.cover_images?.filter(key=>art.includes(key))??[];
+  const cover = picked.length ? picked : art.length>6 ? Array.from({length:6},(_,i)=>art[Math.round(i*(art.length-1)/5)]) : art;
   const tracks = music.data??[];
   const favorites = featured.flatMap(name=>tracks.filter(t=>t.file===name));
   const options = (items:Track[])=>items.map(t=><option key={t.file} value={t.file}>{t.title}{t.artist?' · '+t.artist:''}</option>);
@@ -85,6 +92,7 @@ export function RecapPage() {
         event.preventDefault();
         analyze.mutate({year:Number(year),project:project.trim()||null,repos:lines(repos),
           highlights:lines(notes).map(note=>note.replace(/^[-*•]\s+/,'')),portfolio,milestones,
+          creative_director:director,direction:director?direction.trim():"",
           capture:portfolio&&capture&&!!repos.trim(),site_url:portfolio&&capture&&lines(repos).length===1&&siteUrl.trim()||null,
           product_urls:portfolio&&capture&&repos.trim()?lines(productUrls):[],
           activity,github_stats:activity&&githubStats&&hasLocal,media_dir:portfolio&&mediaDir.trim()||null});
@@ -122,12 +130,26 @@ export function RecapPage() {
             {activity&&hasLocal&&<label className="check"><input type="checkbox" checked={githubStats} onChange={e=>setGithubStats(e.target.checked)}/>Read releases and Actions from local projects’ GitHub origins using signed-in gh</label>}
             <small>Local Git provides tags and changes to CI files. GitHub provides published releases and workflow runs. Public repository URLs use GitHub’s API. Check commit subjects before sharing.</small>
           </>}
-          {analyze.isPending&&<small role="status">Reading project history{portfolio&&capture&&repos.trim()?' and collecting previews…':'…'}</small>}
+          <div className="recap-director">
+            <label className="check"><input type="checkbox" checked={director} onChange={e=>setDirector(e.target.checked)}/>Use AI creative director</label>
+            {director ? <>
+              <small>{model ? <strong>{provider} · {model}</strong> : 'Script model from Settings'} will receive your project name, year, focus, card text (including milestones and personal highlights) and image numbers. Images stay local.</small>
+              <Field label="Creative focus" hint="Optional. The director chooses the story order, cover images and short voice lines. Source numbers stay unchanged.">
+                <textarea rows={2} maxLength={240} placeholder="Thank our contributors and build toward the community launch." value={direction} onChange={e=>setDirection(e.target.value)}/>
+              </Field>
+            </> : <small>Use the local template, or turn this on for a personalized story and narrator notes.</small>}
+          </div>
+          {analyze.isPending&&<small role="status">{director?'Collecting highlights and directing your story…':portfolio&&capture&&repos.trim()?'Reading project history and collecting previews…':'Reading highlights…'}</small>}
           <ErrorNote error={message(analyze.error)}/>
           <button disabled={!repos.trim()&&!notes.trim()}>{analyze.isPending?'Analyzing…':'Review highlights'} <ArrowRight size={17}/></button>
         </fieldset>
       </form> : <form onSubmit={event=>{event.preventDefault();render.mutate(plan);}}>
         <fieldset disabled={render.isPending||upload.isPending}>
+          {plan.director_status&&<div role="status" className="recap-director">
+            <strong>{plan.director_status}</strong>
+            <small>Review the wording before rendering. Your edits are final.</small>
+            {!!picked.length&&<button type="button" className="secondary" onClick={()=>setPlan({...plan,cover_images:[]})}>Use automatic cover selection</button>}
+          </div>}
           {!!plan.analysis_notes?.length&&<details className="analysis-notes"><summary>Source checks ({plan.analysis_notes.length})</summary>
             <small>Review only. Live previews show the current website. Unavailable sources are excluded from totals.</small>
             <ul>{plan.analysis_notes.map((note,i)=><li key={i}>{note}</li>)}</ul>
@@ -199,7 +221,7 @@ export function RecapPage() {
           {showcase&&art.length>0&&<div className="cover-art">{cover.map(key=><img key={key} alt="" src={imageUrl(key)}/>)}</div>}<span>YEAR IN REVIEW</span><strong>{plan?.year||year||currentYear}</strong><b>{plan?.project||project||'Our year together'}</b></div>
         <h2>{plan?plan.moments.length+(plan.moments.length===1?' highlight':' highlights'):'From your year to a video'}</h2>
         <p>{plan?'Move highlights, edit the words and check every image before rendering. Your reviewed list stays with the run.':'Start with the Showcase template. Bring your icons, screenshots and story covers together with animated charts and a few words of encouragement.'}</p>
-        <small>{plan&&showcase?art.length+' unique images · ':''}{plan&&!plan.music&&!plan.narrator?'Silent export · ':''}No AI key needed</small>
+        <small>{plan&&showcase?art.length+' unique images · ':''}{plan&&!plan.music&&!plan.narrator?'Silent export · ':''}{plan?'Renders locally':director?'AI draft · Local rendering':'No AI key needed'}</small>
       </aside>
     </div>
   </div>;

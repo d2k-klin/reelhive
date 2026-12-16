@@ -1,6 +1,6 @@
 # `agents`
 
-**Overview.** The LLM side of ReelHive. Each graph agent is an `AgentNode` with a system prompt, a Pydantic output model, a `build_prompt` (what it sees) and an `apply` (what it changes in the run). `suggest` is the one agent that is not a graph node: it runs on demand while a run is paused.
+**Overview.** The LLM side of ReelHive. Each graph agent is an `AgentNode` with a system prompt, a Pydantic output model, a `build_prompt` (what it sees) and an `apply` (what it changes in the run). The suggester and Year in Review director run on demand outside the production graph.
 
 ## What's here
 
@@ -16,6 +16,7 @@
 | [`publisher.py`](publisher.py) | `publish`: the post copy per chosen platform (YouTube title, description and tags; LinkedIn commentary; TikTok and Instagram captions), held to each platform's limits. Runs only when the user asks to publish; nothing is posted until they approve | strong | `PostCopy` |
 | [`fixer.py`](fixer.py) | `fix`: a corrected `ScenePlan` with narration, repairing plan failures and cut failures alike; emits `fix.diff` | strong | `ScenePlan` |
 | [`plan.py`](plan.py) | `PlannedScene` / `ScenePlan`, shared by planner and fixer; enforces template character limits so the model retries rather than us truncating. `keep_direction()` carries layout, hold and visual request a repair leaves out; `intro_position()` puts the intro first, or after the hook with the brief's `cold_open` | – | – |
+| [`recap_director.py`](recap_director.py) | Optional Year in Review direction before approval, using the script provider | strong | `Direction` references the analyzed cards and images by number |
 | [`suggester.py`](suggester.py) | `suggest` (M6): 3-4 quick-action suggestions for one beat or scene, cached per version | fast | `Suggestions` |
 | [`prompts/`](prompts) | The system prompts, one Markdown file per agent | – | – |
 

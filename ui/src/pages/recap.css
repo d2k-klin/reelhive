@@ -46,3 +46,7 @@
 .analysis-notes {font-size:14px; line-height:1.55; overflow-wrap:anywhere}
 .analysis-notes summary {cursor:pointer; font-weight:700}
 .analysis-notes ul {padding-left:1.2em; margin-bottom:0}
+
+.recap-director {display:grid; gap:9px; padding:15px; border:1px solid var(--line); border-radius:10px; background:var(--bg); overflow-wrap:anywhere; min-width:0}
+.recap-director .check {font-weight:700}
+.recap-director button {justify-self:start}

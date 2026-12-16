@@ -2290,6 +2290,10 @@ export interface components {
             moments: components["schemas"]["Moment"][];
             /** Analysis Notes */
             analysis_notes?: string[];
+            /** Director Status */
+            director_status?: string | null;
+            /** Cover Images */
+            cover_images?: string[];
             /**
              * Mr D
              * @default false
@@ -2354,6 +2358,16 @@ export interface components {
             repos?: string[];
             /** Highlights */
             highlights?: string[];
+            /**
+             * Creative Director
+             * @default false
+             */
+            creative_director: boolean;
+            /**
+             * Direction
+             * @default
+             */
+            direction: string;
             /**
              * Milestones
              * @default true

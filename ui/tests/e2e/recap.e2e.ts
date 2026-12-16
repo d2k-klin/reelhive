@@ -87,3 +87,36 @@ test('repository setup passes the selected year, optional web previews and hoste
   await expect(page.getByText(/22 of 25 GitHub Actions/)).toBeVisible();
   await expect(page.getByLabel('Supporting text 1')).toHaveValue('workflow runs');
 });
+
+test('the creative director is optional and its draft stays editable',async({page})=>{
+  await page.setViewportSize({width:390,height:900});
+  await page.route('**/api/settings',route=>route.fulfill({json:{
+    provider:'claude',nodes:{script:'copilot'},models:{copilot:{strong:'chosen',fast:'small'}}
+  }}));
+  await page.goto('/recap?token=e2e-token');
+  const director=page.getByLabel('Use AI creative director');
+  await expect(director).not.toBeChecked();
+  await director.check();
+  await expect(page.getByText('copilot · chosen',{exact:true})).toBeVisible();
+  await page.getByLabel('Creative focus').fill('Celebrate our readers');
+  await page.getByLabel('Personal highlights').fill('Started a journal');
+  await page.route('**/api/recaps/analyze',async route=>{
+    expect(route.request().postDataJSON()).toMatchObject({creative_director:true,direction:'Celebrate our readers'});
+    await route.fulfill({json:{year:2025,project:'Atlas',moments:[{headline:'Journal',subline:'Started a journal',note:''}],
+      template:'showcase',format:'16:9',music:null,narrator:false,voice:'af_heart',opening_note:'To our readers!',
+      closing_note:'Stay curious.',thanks:'Thanks!',toast:'Cheers!',director_status:'Directed by copilot · chosen.'}});
+  });
+  await page.getByRole('button',{name:'Review highlights'}).click();
+  await expect(page.getByText('Directed by copilot · chosen.')).toBeVisible();
+  await expect(page.getByLabel('Opening narrator note')).toHaveValue('To our readers!');
+  await page.getByLabel('Opening narrator note').fill('Dear readers.');
+  await expect(page.getByLabel('Opening narrator note')).toHaveValue('Dear readers.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.getByRole('button',{name:'Back to sources'}).click();
+  await director.uncheck();
+  await page.unroute('**/api/recaps/analyze');
+  const request=page.waitForRequest('**/api/recaps/analyze');
+  await page.getByRole('button',{name:'Review highlights'}).click();
+  expect((await request).postDataJSON()).toMatchObject({creative_director:false,direction:''});
+  await expect(page.getByLabel('Supporting text 1')).toHaveValue('Started a journal');
+});

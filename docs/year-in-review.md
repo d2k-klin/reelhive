@@ -6,7 +6,7 @@ New reviews start with **Showcase** in landscape (16:9). It pairs warm white and
 
 In Studio, open **Year in Review**. Add full paths to local Git checkouts or public GitHub repository URLs, one per line. A project name is optional. For a non-code story, enter just your personal highlights. You can also mix both sources.
 
-Choose **Review highlights**. Use the up and down arrows to order the story. Remove any thumbnail with its × button and use **Add image** to attach PNG, JPEG or WebP stills to a moment. Place extra images on their own highlight if a monthly chart occupies the frame. The opening collage samples the remaining images automatically.
+Choose **Review highlights**. Use the up and down arrows to order the story. Remove any thumbnail with its × button and use **Add image** to attach PNG, JPEG or WebP stills to a moment. Place extra images on their own highlight if a monthly chart occupies the frame. By default the opening collage samples the remaining images automatically.
 
 Preview a **Background music** track or select **No music**. The default is *Feel Good*, a relaxed beat that leaves room for narration. For a calm ambient track, choose *Another August*. Try *Lifewave 2k* for a lift, or *First Light Particles* for a softer piano bed. The [library](../assets/music/README.md) lists artists and sources.
 
@@ -26,6 +26,23 @@ uv run reelhive recap --project "Design team" --format 16:9 --mr-d \
 ```
 
 By default the year is the current UTC year and the format is 16:9. Add up to ten repositories and eight highlights of up to 80 characters each. Use `--no-milestones` to skip automatic Git milestones and `--no-portfolio` to skip homepage and publication discovery. Choose a bundled filename with `--music`, or use `--music none`. CLI narration is opt-in with `--narrate` and `--voice af_heart` (see `reelhive voices`). Use `--template classic` for text posters. Neither template requires an AI provider key.
+
+## Optional AI creative director
+
+Turn on **Use AI creative director** before **Review highlights**. Check the displayed provider and model. ReelHive uses the Script override in Settings when present, then the Strong tier, then the default provider. **Creative focus** is optional. Try “Thank our volunteers, open with the accessibility improvements and end with what we learned.”
+
+The director runs after analysis and before review. It orders the cards, chooses a cover from numbered images, and writes the opening, selected voice lines, thank-you and toast. It can infer what an image represents from its card, but it never sees the image itself. Use **Use automatic cover selection** to restore the sampled collage. Removed images cannot reappear on the cover.
+
+The model can only refer to existing cards. ReelHive requires every card exactly once, including personal highlights. It copies the original headlines, statistics, charts and media from the analyzed snapshot. Generated copy must be qualitative. ReelHive rejects numeric characters and common English quantity claims in generated lines. Review the wording and your own highlights for accuracy. Manual edits are yours and are not independently verified.
+
+If a provider is unavailable, the request times out or the draft fails validation, the review shows a notice and the original template remains available. Check the [privacy guide](privacy.md#year-in-review) before enabling direction for private work. Rendering and reusing a reviewed snapshot do not call the director again. A new analysis requests a new draft.
+
+```bash
+uv run reelhive recap --repo . --director --narrate --preview \
+  --direction "Celebrate contributors and end with a wish for the community"
+```
+
+The CLI option `--direction` also enables `--director`. Leave both out for template-only planning. In the API, set `creative_director` to true and optionally pass `direction` (up to 240 characters) to `POST /api/recaps/analyze`. The response includes `director_status` and `cover_images`.
 
 ## Screenshot setup
 
