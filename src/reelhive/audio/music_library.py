@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 from reelhive.config import REPO_ROOT
+from reelhive.schemas.music import MusicMood
 
 MUSIC_DIR = REPO_ROOT / "assets" / "music"
-MOODS = ("upbeat", "calm", "inspiring", "tech", "dramatic")
+MOODS = get_args(MusicMood)
 
 
 def load_manifest(music_dir: Path = MUSIC_DIR) -> list[dict[str, Any]]:

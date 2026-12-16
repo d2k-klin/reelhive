@@ -40,4 +40,6 @@ class MusicDirectorNode(AgentNode):
             ctx.music = {**track, "file": str(MUSIC_DIR / track["file"])}
             return
         ctx.music = pick_track(ctx.brief.music_mood or out.mood, out.bpm)
-        ctx.events.emit("node.task", node=self.name, task=f"{out.mood} at {out.bpm} BPM: {ctx.music['title']}")
+        ctx.events.emit(
+            "node.task", node=self.name, task=f"{ctx.music['mood']} at {ctx.music['bpm']} BPM: {ctx.music['title']}"
+        )

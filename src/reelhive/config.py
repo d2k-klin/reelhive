@@ -8,6 +8,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from reelhive.schemas.music import MusicMood
 from reelhive.schemas.voice import Voice
 
 REPO_ROOT = Path(__file__).resolve().parents[2]  # cloning is the install method (plan §10)
@@ -40,7 +41,7 @@ class Defaults(BaseModel):
 
     format: Literal["16:9", "9:16", "1:1"] = "16:9"
     voice: Voice = Voice()
-    music_mood: Literal["calm", "upbeat", "tech", "dramatic", "inspiring"] | None = None
+    music_mood: MusicMood | None = None
     credit: Literal["end", "corner"] = "end"
 
 

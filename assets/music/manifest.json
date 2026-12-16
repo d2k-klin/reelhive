@@ -178,14 +178,69 @@
       "license": "CC0-1.0"
     },
     {
+      "file": "catchy-swing.mp3",
+      "title": "Catchy Swing - Playful swing",
+      "artist": "Doge",
+      "mood": "cheerful",
+      "bpm": 120,
+      "bpm_estimated": true,
+      "duration": 60.0,
+      "source": "https://opengameart.org/content/catchy-swing",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "bright-eyes.mp3",
+      "title": "Bright Eyes - Piano and whistling",
+      "artist": "tomcat",
+      "mood": "cheerful",
+      "bpm": 130,
+      "bpm_estimated": true,
+      "duration": 66.46,
+      "source": "https://opengameart.org/content/bright-eyes",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "city-sunshine.mp3",
+      "title": "City Sunshine - Corporate pop",
+      "artist": "Kevin MacLeod",
+      "mood": "professional",
+      "bpm": 85,
+      "bpm_estimated": true,
+      "duration": 185.0,
+      "source": "https://freepd.cn/music/track/city-sunshine",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "exploration-theme.mp3",
+      "title": "Exploration Theme - Subtle piano and synth",
+      "artist": "Cleyton Kauffman",
+      "mood": "professional",
+      "bpm": 100,
+      "bpm_estimated": true,
+      "duration": 134.4,
+      "source": "https://opengameart.org/content/exploration-theme",
+      "license": "CC0-1.0"
+    },
+    {
       "file": "feel-good.mp3",
       "title": "Feel Good - Relaxed beat",
       "artist": "annandistance",
-      "mood": "upbeat",
+      "mood": "happy",
       "bpm": 95,
       "bpm_estimated": true,
       "duration": 114.68,
       "source": "https://opengameart.org/content/feel-good-slow-ambient-track-with-a-beat",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "happy-moments.mp3",
+      "title": "Happy Moments - Hopeful orchestral piano",
+      "artist": "Centurion_of_war",
+      "mood": "happy",
+      "bpm": 150,
+      "bpm_estimated": true,
+      "duration": 76.8,
+      "source": "https://opengameart.org/content/happy-moments",
       "license": "CC0-1.0"
     },
     {

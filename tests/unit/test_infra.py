@@ -65,6 +65,18 @@ def test_music_manifest_is_cc0_and_complete():
         assert (MUSIC_DIR / t["file"]).exists()
 
 
+@pytest.mark.parametrize("mood", ["cheerful", "professional", "happy"])
+def test_new_music_moods_are_available_in_briefs_and_defaults(brief, mood):
+    defaults = Config.model_validate({"defaults": {"music_mood": mood}}).defaults
+    selected = type(brief).model_validate({**brief.model_dump(), "music_mood": defaults.music_mood})
+    tracks = [t for t in load_manifest() if t["mood"] == mood]
+    assert len({t["file"] for t in tracks}) >= 2
+    for track in tracks:
+        ctx = SimpleNamespace(brief=selected, events=SimpleNamespace(emit=lambda *args, **kwargs: None))
+        MusicDirectorNode().apply(ctx, MusicChoice(mood="tech", bpm=track["bpm"], reason="Test"))
+        assert ctx.music["file"] == str(MUSIC_DIR / track["file"])
+
+
 def test_pick_track_prefers_mood_then_nearest_bpm():
     assert pick_track("calm", 150)["mood"] == "calm"
     assert pick_track("polka", 118)["bpm"] == 120

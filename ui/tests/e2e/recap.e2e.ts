@@ -44,7 +44,15 @@ test('customize the showcase, change images, preview the score and switch off bo
   await page.getByRole('button',{name:'Review highlights'}).click();
   await expect(page.getByLabel('Video format')).toHaveValue('16:9');
   await expect(page.getByLabel('Template',{exact:true})).toHaveValue('showcase');
-  await page.getByLabel('Background music',{exact:true}).selectOption('lifewave-2k.mp3');
+  const music = page.getByLabel('Background music',{exact:true});
+  await expect(music).toHaveValue('feel-good.mp3');
+  for(const name of ['happy-moments','bright-eyes','catchy-swing','city-sunshine','exploration-theme']){
+    const file = name+'.mp3';
+    await expect(music.locator(`option[value="${file}"]`)).toHaveCount(1);
+    await music.selectOption(file);
+    await expect(page.getByLabel('Preview music')).toHaveAttribute('src',new RegExp('/music/'+file));
+  }
+  await music.selectOption('lifewave-2k.mp3');
   await expect(page.getByLabel('Preview music')).toHaveAttribute('src',/lifewave-2k.mp3/);
   await page.getByLabel('Narrator note 1',{exact:true}).fill('Keep going.');
   await page.getByLabel('Move moment 1 down').click();

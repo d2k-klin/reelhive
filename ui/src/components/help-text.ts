@@ -17,7 +17,7 @@ export const fieldHelp: Record<string, string> = {
   Theme: 'Match visuals picks one palette from your logo and the shots in the video. Dark keeps a dark background. Brand uses the colors you choose.',
   'CTA URL': 'An optional address shown with the closing invitation. CTA means call to action: what viewers should do next.',
   'Brand colors': 'Accent highlights important details; background fills the frame; text is the reading color. Choose colors with strong contrast.',
-  'Music mood': 'Guide the music agent toward a mood. The sample lets you hear a track before production.',
+  'Music mood': 'Changing the mood clears the exact track. Preview a sample, then pick a track to use that recording in the video.',
   'Music volume': 'Set the music level from 0 (silent) to 1 (full). The final mix lowers music while the narrator speaks.',
   'Music track': 'Choose a specific local track, or let the music agent pick one that suits your story.',
   'Made with ReelHive credit': 'End card adds a short credit at the end; Corner keeps a small credit badge over the video.',
