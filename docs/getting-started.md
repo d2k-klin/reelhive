@@ -6,7 +6,7 @@ Install ReelHive, make a first video from the terminal or the studio, and find e
 
 After setup, the [UI user guide](ui-guide.md) and [providers](providers.md) cover the rest.
 
-Requirements: Python 3.11-3.12, Node 22.12+ and [uv](https://docs.astral.sh/uv/). ffmpeg and espeak-ng are used from your system when installed, and otherwise come bundled with the Python dependencies.
+Requirements: Python 3.11-3.12, Node.js (22.x from 22.22.2, 24.x from 24.15.0, or 26+) and [uv](https://docs.astral.sh/uv/). ffmpeg and espeak-ng are used from your system when installed, and otherwise come bundled with the Python dependencies.
 
 On Ubuntu 23.10+ (and other distros that restrict unprivileged user namespaces), rendering fails with *No usable sandbox* until you run `sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0`; the render error says so too.
 

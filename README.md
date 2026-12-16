@@ -46,7 +46,7 @@ You can work in the browser-based studio, or from the terminal with a brief file
 
 ## Quick start
 
-You need Python 3.11 or 3.12, Node 22.12+, [uv](https://docs.astral.sh/uv/) and access to one AI service: Anthropic, Amazon Bedrock, OpenAI, GitHub Copilot, or a local Ollama model.
+You need Python 3.11 or 3.12, Node.js (22.x from 22.22.2, 24.x from 24.15.0, or 26+), [uv](https://docs.astral.sh/uv/) and access to one AI service: Anthropic, Amazon Bedrock, OpenAI, GitHub Copilot, or a local Ollama model.
 
 ```bash
 git clone https://github.com/d2k-klin/reelhive && cd reelhive

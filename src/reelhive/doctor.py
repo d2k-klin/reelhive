@@ -21,16 +21,21 @@ class Result:
     required: bool = True
 
 
+# Match the workspace engines range required by jsdom 31.
+NODE_REQUIREMENT = "Node.js 22.x from 22.22.2, 24.x from 24.15.0, or 26+"
+
+
 def _node_version() -> tuple[bool, str]:
     node = shutil.which("node")
     if not node:
-        return False, "not found; install Node 22.12+"
+        return False, f"Install {NODE_REQUIREMENT}"
     version = subprocess.run([node, "--version"], capture_output=True, text=True).stdout.strip()
-    try:  # vite 8 and vitest 5 set the floor
-        ok = tuple(int(part) for part in version.lstrip("v").split(".")[:2]) >= (22, 12)
+    try:
+        major, minor, patch = map(int, version.removeprefix("v").split("."))
     except ValueError:
-        ok = False
-    return ok, version if ok else f"{version}; need 22.12+"
+        return False, f"Could not read Node.js version. Install {NODE_REQUIREMENT}"
+    ok = (major == 22 and (minor, patch) >= (22, 2)) or (major == 24 and (minor, patch) >= (15, 0)) or major >= 26
+    return ok, version if ok else f"{version} requires an update. Install {NODE_REQUIREMENT}"
 
 
 def _ffmpeg() -> tuple[bool, str]:
