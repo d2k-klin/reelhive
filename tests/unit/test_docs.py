@@ -1,6 +1,8 @@
 """Docs ship with the code: every relative link in a README or doc must resolve."""
 
+import os
 import re
+import subprocess
 
 import pytest
 
@@ -25,6 +27,32 @@ def test_relative_links_resolve(doc):
 def test_demo_assets_exist_for_readme_and_release():
     for name in ("demo.gif", "demo.mp4", "brief.yaml"):
         assert (REPO_ROOT / "assets/demo" / name).stat().st_size > 0
+
+
+@pytest.mark.parametrize("status", ["identical", "behind", "ahead", "diverged", "unavailable"])
+def test_release_requires_commit_on_main(tmp_path, status):
+    gh = tmp_path / "gh"
+    gh.write_text(
+        "#!/bin/sh\n"
+        '[ "$*" = "api repos/owner/project/compare/main...abc123 --jq .status" ] || exit 2\n'
+        '[ "$STATUS" != unavailable ] || exit 1\n'
+        'echo "$STATUS"\n'
+    )
+    gh.chmod(0o755)
+    env = {
+        "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
+        "GITHUB_ACTIONS": "true",
+        "GITHUB_REF_TYPE": "tag",
+        "GITHUB_REPOSITORY": "owner/project",
+        "GITHUB_SHA": "abc123",
+        "STATUS": status,
+    }
+    result = subprocess.run(
+        ["bash", str(REPO_ROOT / "scripts/extract-changelog.sh"), "v0.17.0"], env=env, capture_output=True
+    )
+    allowed = status in {"identical", "behind"}
+    assert (result.returncode == 0) == allowed
+    assert bool(result.stdout) == allowed
 
 
 # Folders that must not have a README: GitHub would show .github/README.md instead of the main README,
