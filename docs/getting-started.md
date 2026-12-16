@@ -22,6 +22,10 @@ uv run reelhive run examples/briefs/low.yaml
 
 The video lands in `runs/<timestamp>_<slug>/video.mp4`, next to the script, the scene spec, the audio and a `run.log.jsonl` of every step. Cloning is the install method: the Node renderer lives next to the Python package, so nothing is published to PyPI or npm.
 
+## Make a Year Wrapped video
+
+Choose **Year in Review** in Studio, enter a repository or a few personal highlights, then choose **Review highlights**. Your configured script model can direct the story automatically. For a first preview using only the local template, try `uv run reelhive recap --highlight "Hosted our first workshop" --no-director --preview`. [Explore the full workflow](year-in-review.md).
+
 ## Customization levels
 
 Low means the agents own more of the work; High means you direct more of it.
@@ -51,6 +55,7 @@ See the illustrated [UI user guide](ui-guide.md) for launch options and the comp
 | Command | What it does |
 | --- | --- |
 | `reelhive init [folder]` | Write a starter `brief.yaml` and `config.yaml` |
+| `reelhive recap --repo . --preview` | Preview a [Year in Review](year-in-review.md) draft. Add `--no-director` to skip model calls. Omit `--preview` to render. |
 | `reelhive run <brief> [<brief> ...]` | Make a video from each brief, in turn (pauses for approval at `medium` and `high`). Every brief is checked before the first starts; a batch carries on past a failed one and ends with a summary |
 | `reelhive cut <run> --for reels\|shorts\|tiktok [--duration N] [--format 9:16]` | A new cut of a video, for a platform, length or format: a new run from the same research and script, condensed for the new length |
 | `reelhive approve <run>` | Continue after reviewing or editing `script.json` |

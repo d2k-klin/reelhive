@@ -88,15 +88,20 @@ test('repository setup passes the selected year, optional web previews and hoste
   await expect(page.getByLabel('Supporting text 1')).toHaveValue('workflow runs');
 });
 
-test('the creative director is optional and its draft stays editable',async({page})=>{
-  await page.setViewportSize({width:390,height:900});
-  await page.route('**/api/settings',route=>route.fulfill({json:{
-    provider:'claude',nodes:{script:'copilot'},models:{copilot:{strong:'chosen',fast:'small'}}
-  }}));
+test('a fresh install defaults to the local template',async({page})=>{
   await page.goto('/recap?token=e2e-token');
   const director=page.getByLabel('Use AI creative director');
+  await expect(director).toBeEnabled();
   await expect(director).not.toBeChecked();
-  await director.check();
+  await expect(page.getByText(/No recap text will be sent/)).toBeVisible();
+});
+
+test('the configured director starts enabled and can be turned off',async({page})=>{
+  await page.setViewportSize({width:390,height:900});
+  await page.route('**/api/recaps/director',route=>route.fulfill({json:'copilot · chosen'}));
+  await page.goto('/recap?token=e2e-token');
+  const director=page.getByLabel('Use AI creative director');
+  await expect(director).toBeChecked();
   await expect(page.getByText('copilot · chosen',{exact:true})).toBeVisible();
   await page.getByLabel('Creative focus').fill('Celebrate our readers');
   await page.getByLabel('Personal highlights').fill('Started a journal');

@@ -14,7 +14,9 @@
 
 ## Year in Review
 
-Open **Year in Review** in Studio or run `uv run reelhive recap --repo . --highlight "Hosted our first meetup"`. Combine several projects, local site catalogs, publications and personal wins in a landscape Showcase video. Review icons, covers, Git tags, releases and pipeline activity. Playwright can fill missing screenshots from public demos. Choose a soundtrack and edit short motivational voice lines. Both music and narration are optional. Enable **Use AI creative director** or add `--director` to have your selected script model order the highlights, choose cover images and write a personalized thank-you and voice notes. The original statistics stay intact. [See the guide](docs/year-in-review.md).
+Turn Git projects, publications and personal wins into a **Year Wrapped** video. Open **Year in Review** in Studio, or preview a draft with `uv run reelhive recap --repo . --highlight "Hosted our first meetup" --preview`. Review the numbers, screenshots and post covers, then choose music, narration or a silent export.
+
+If you’ve configured a script model, the **AI creative director** starts on. It receives the proposed card text, orders the story, picks cover images by reference and writes short narrator notes. ReelHive keeps the analyzed figures intact. If the model is missing or fails, the local template takes over. To keep the text local, uncheck **Use AI creative director** or add `--no-director` before analysis. [Read the Year in Review guide](docs/year-in-review.md).
 
 ## What ReelHive does
 

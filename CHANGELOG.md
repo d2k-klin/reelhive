@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-16
+
+### Changed
+- [Year in Review](https://github.com/d2k-klin/reelhive/blob/v0.19.0/docs/year-in-review.md) now uses the AI creative director automatically when a script model is configured. Clear **Use AI creative director**, pass `--no-director`, or send `creative_director: false` for local planning. If the model is missing or fails, ReelHive uses the local template automatically.
+
+### Added
+- The illustrated Year Wrapped guide covers personal highlights, creative focus, editing, privacy and the controls for Studio, CLI and API users.
+
 ## [0.18.0] - 2026-12-16
 
 ### Added

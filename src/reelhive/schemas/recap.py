@@ -28,7 +28,9 @@ class RecapRequest(BaseModel):
         default_factory=list, max_length=10
     )
     highlights: list[Highlight] = Field(default_factory=list, max_length=8)
-    creative_director: bool = False
+    creative_director: bool | None = Field(
+        None, description="Use the configured script model by default. Set false for template-only planning."
+    )
     direction: str = Field("", max_length=240)
     milestones: bool = True
     portfolio: bool = True

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.18.0"
+    "version": "0.19.0"
   },
   "paths": {
     "/api/health": {
@@ -397,6 +397,32 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recaps/director": {
+      "get": {
+        "summary": "Recap Director",
+        "operationId": "recap_director_api_recaps_director_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Recap Director Api Recaps Director Get"
                 }
               }
             }
@@ -5249,9 +5275,16 @@
             "title": "Highlights"
           },
           "creative_director": {
-            "type": "boolean",
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Creative Director",
-            "default": false
+            "description": "Use the configured script model by default. Set false for template-only planning."
           },
           "direction": {
             "type": "string",

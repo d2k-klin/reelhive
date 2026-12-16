@@ -230,6 +230,12 @@ def create_app(
     def export_brief(brief: Brief):
         return Response(yaml.safe_dump(brief.model_dump(mode="json"), sort_keys=False), media_type="application/yaml")
 
+    @app.get("/api/recaps/director")
+    def recap_director() -> str | None:
+        from reelhive.core.recap import configured_director
+
+        return configured_director(ws.config)
+
     @app.post("/api/recaps/analyze")
     def analyze_recap(value: RecapRequest) -> Recap:
         from reelhive.core.recap import analyze
