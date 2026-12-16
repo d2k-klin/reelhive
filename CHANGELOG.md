@@ -7,6 +7,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-16
+
+### Added
+- **Year in Review** checks for existing screenshots first, then uses Playwright to capture missing previews from public apps, tools and games. Direct demo links, public GitHub images and offline sample reports are supported.
+- Review Git tags, published GitHub releases, workflow runs and successful runs for the selected year. Local repositories can also show changes to CI configuration. Hosted statistics for local checkouts are opt-in through the GitHub CLI.
+- **Source checks** identifies captured previews, cached images and unavailable data before rendering. Successful previews are cached for 24 hours.
+- The CLI adds `--capture`, `--site-url`, `--product-url`, `--github-stats` and `--no-activity`. See the [Year in Review guide](https://github.com/d2k-klin/reelhive/blob/v0.17.0/docs/year-in-review.md).
+
+### Privacy
+- Studio enables missing screenshot capture by default for repository reviews. Disable capture and hosted activity for a local-only review of local projects. Live previews show the current website, including when you select a past year.
+
+## [0.16.0] - 2026-12-16
+
+### Added
+- New Year in Review projects open in **Showcase**, a landscape template with app icons, screenshot galleries, publication covers and animated charts. Classic posters, portrait and square formats remain available.
+- Discover images in committed local projects, match an optional screenshot folder and review, remove or upload stills in Studio. Reorder moments and customize the thank-you and toast.
+- Preview a soundtrack or choose no music. New reviews start with *Feel Good*, a relaxed beat. Two new CC0 piano options are *Lifewave 2k* and *First Light Particles*. Music-only recaps now target a quieter −23 LUFS.
+- Edit short motivational notes and choose a local narrator. Blank notes leave space for the music. Turn off both tracks for a silent cut. Spoken notes include timed subtitles.
+- The CLI supports `--media-dir`, `--template`, `--music`, `--narrate` and `--voice`. See [Year in Review](https://github.com/d2k-klin/reelhive/blob/v0.16.0/docs/year-in-review.md).
+
+## [0.15.0] - 2026-12-16
+
+### Added
+- Create a **Year in Review** video in Studio or with `reelhive recap`. Combine local Git projects, public GitHub histories and personal highlights, or start with highlights alone.
+- Discover apps, games, tools and dated publications in supported local sites. Review milestones, monthly charts and year-over-year activity before rendering.
+- Export a music-led recap in portrait, landscape or square with an optional Mr.D end credit. No AI key is required.
+
+## [0.14.0] - 2026-12-12
+
+### Added
+- Edit scenes in a visual storyboard with drag-and-drop ordering, keyboard-accessible move buttons, text insertion, duplication, deletion and draft undo/redo.
+- Zoom and scrub a proportional timeline and preview the full silent sequence. Scene saves keep approved media attached to its source and recalculate narration, captions and timing.
+
+## [0.13.0] - 2026-12-12
+
+### Added
+- Choose Minimal, Cinematic, SaaS Launch or Documentary in Style & brand. Each preset directs camera movement, transitions, typography and accents while preserving brand colors. Classic remains the default.
+
+## [0.12.0] - 2026-12-12
+
+### Added
+- The opt-in AI frame review compares neighboring shots and can correct individual layouts, backgrounds, supporting type and pointer distractions before rendering again.
+- Visual review history shows scores and the reason for each targeted correction. Targeted edits preserve narration and approved imagery.
+
+## [0.11.0] - 2026-12-12
+
+### Added
+- Demonstrate a workflow on still images with an animated pointer, click pulse and scrolling. Place targets on a capture in the studio or use measured page controls. Clicks never reach the live site.
+
+## [0.10.0] - 2026-12-12
+
+### Added
+- Match website colors, heading weight, type style and button shape during website discovery. Choose whether to use the site's styling in the studio.
+- Bundled Source Serif 4 and Roboto Mono join Inter for local, consistent playback and export.
+
+## [0.9.0] - 2026-12-12
+
+### Added
+- Cinematic continuity carries the previous image behind an explanation with soft focus and a gentle zoom.
+- Screenshot close-ups spotlight the selected region. Choose an automatic, clean or overlaid slide in the scene editor.
+
+## [0.8.0] - 2026-12-12
+
+### Added
+- **Match visuals** picks one palette for the whole video from the logo, selected images, screenshots and
+  clip posters. Sampling runs locally. Brand colors take priority and **Dark** keeps a dark background.
+
+### Changed
+- Titles, descriptive slides, product shots, photo captions and closing screens share the same colors and
+  accent marks. Text shades adapt for readability on light and dark backgrounds.
+- Short facts without numbers use the headline style. Problem slides only show a subline when one is provided.
+
+### Fixed
+- Incoming text could flash over the previous headline before its entrance animation.
+- The studio now saves the displayed Brand swatches as soon as you select Brand. Switching to Match visuals
+  clears the color overrides.
+
 ## [0.7.2] - 2026-11-21
 
 ### Fixed

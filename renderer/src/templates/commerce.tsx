@@ -39,7 +39,7 @@ export const offer: Builder<SceneSpec> = function* (stage, layer, scene) {
   const {theme, type, measure, s} = stage;
   const root = shotRoot(layer);
   const headline = text(stage, scene.text.headline, {size: type.headline, weight: 700, width: measure});
-  const price = text(stage, scene.text.price, {size: type.display, weight: 800, color: theme.accent, width: measure});
+  const price = text(stage, scene.text.price, {size: type.display, weight: 800, color: theme.accentInk, width: measure});
   const row = new Layout({layout: true, direction: 'row', gap: s * 0.04, alignItems: 'center'});
   let was: Txt | null = null, strike: Rect | null = null, wrap: Layout | null = null;
   if (scene.text.was) {
@@ -74,7 +74,7 @@ export const offer: Builder<SceneSpec> = function* (stage, layer, scene) {
       strike?.scale.x(0);
       return all(
         // The row arrives as one, so the old price and the new one stay side by side.
-        reveal(nodes.filter(n => n !== except), seconds, s * 0.03),
+        reveal(nodes.filter(n => n !== except), seconds, s * theme.direction.rise),
         strike ? delay(seconds * 0.6, strike.scale.x(1, seconds * 0.4, easeOutCubic)) : waitFor(0),
       );
     },

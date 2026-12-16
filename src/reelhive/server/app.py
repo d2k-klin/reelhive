@@ -23,6 +23,7 @@ from reelhive.core.workspace import RunView, Workspace
 from reelhive.publish.http import PublishError
 from reelhive.schemas.brief import Brief, Screenshots
 from reelhive.schemas.publish import Platform, PostCopy, PublishJob
+from reelhive.schemas.recap import Recap, RecapRequest
 from reelhive.schemas.scene_spec import SceneSpec
 from reelhive.schemas.script import Script
 from reelhive.schemas.voice import Voice
@@ -229,6 +230,36 @@ def create_app(
     def export_brief(brief: Brief):
         return Response(yaml.safe_dump(brief.model_dump(mode="json"), sort_keys=False), media_type="application/yaml")
 
+    @app.post("/api/recaps/analyze")
+    def analyze_recap(value: RecapRequest) -> Recap:
+        from reelhive.core.recap import analyze
+
+        return analyze(value, ws.root)
+
+    @app.get("/api/recaps/media/{key}")
+    def recap_media(key: str):
+        from reelhive.core.recap_media import media_path
+
+        path = media_path(ws.root, key)
+        if not path.is_file():
+            raise FileNotFoundError()
+        return FileResponse(path, media_type="image/webp")
+
+    @app.post("/api/recaps/media")
+    def add_recap_media(file: UploadFile):
+        from reelhive.core.recap_media import MAX_BYTES, cache_image
+
+        key = cache_image(ws.root, file.file.read(MAX_BYTES + 1))
+        if not key:
+            raise ValueError("Use a PNG, JPEG or WebP up to 8 MB, at least 32 pixels per side and up to 20 megapixels.")
+        return {"key": key}
+
+    @app.post("/api/recaps", response_model=RunView)
+    def create_recap(value: Recap):
+        from reelhive.nodes.recap_node import recap_brief
+
+        return ws.create(recap_brief(value))
+
     @app.post("/api/runs", response_model=RunView)
     def create_run(value: CreateRun):
         return ws.create(value.brief, value.start)
@@ -268,8 +299,8 @@ def create_app(
         return {"status": "restored"}
 
     @app.put("/api/runs/{run_id}/spec", status_code=202)
-    def edit_spec(run_id: str, spec: SceneSpec):
-        ws.edit_spec(run_id, spec)
+    def edit_spec(run_id: str, spec: SceneSpec, storyboard: bool = False):
+        ws.edit_spec(run_id, spec, storyboard=storyboard)
         return {"status": "queued"}
 
     @app.post("/api/runs/{run_id}/scenes/{index}/regenerate", status_code=202)

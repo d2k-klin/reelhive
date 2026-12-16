@@ -29,7 +29,7 @@ export const hook: Builder<SceneSpec> = (stage, layer, scene) => statement(stage
 
 /** The pain before the product: the same statement shape, with a muted mark. */
 export const problem: Builder<SceneSpec> = (stage, layer, scene) =>
-  statement(stage, layer, {...scene, text: {...scene.text, subline: scene.text.subline ?? 'There is a better way.'}}, stage.theme.muted);
+  statement(stage, layer, scene, stage.theme.muted);
 
 /** "40%" counts up from 0 to 40 as it arrives; text without a leading number simply arrives. */
 function countUp(node: Txt, value: string, seconds: number) {
@@ -48,8 +48,9 @@ function countUp(node: Txt, value: string, seconds: number) {
 
 export const stat: Builder<SceneSpec> = function* (stage, layer, scene) {
   const {theme, type, measure} = stage;
+  if (!/\d/.test(scene.text.headline)) return yield* statement(stage, layer, scene, theme.accent);
   const root = shotRoot(layer);
-  const figure = text(stage, scene.text.headline, {size: type.display, weight: 800, color: theme.accent, width: measure});
+  const figure = text(stage, scene.text.headline, {size: type.display, weight: 800, color: theme.accentInk, width: measure});
   const nodes: Layout[] = [figure];
   const parts: Part[] = [{node: figure, role: 'headline'}];
   if (scene.text.subline) {
@@ -87,5 +88,5 @@ export const bullets: Builder<SceneSpec> = function* (stage, layer, scene) {
   stack([headline, ...rows], [s * 0.05, ...rows.map(() => s * 0.024)]);
   rows.forEach(row => row.x(-width / 2 + row.width() / 2));
   const parts: Part[] = [{node: headline, role: 'headline'}, ...labels.map((label, i) => ({node: label, role: 'item' as const, mover: rows[i]}))];
-  return {root, parts, enter: (seconds, except) => reveal([headline, ...rows].filter(n => n !== except), seconds, s * 0.03), hold: waitFor};
+  return {root, parts, enter: (seconds, except) => reveal([headline, ...rows].filter(n => n !== except), seconds, s * theme.direction.rise), hold: waitFor};
 };

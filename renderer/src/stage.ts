@@ -68,7 +68,7 @@ export function text(stage: Stage, value: string, style: TextStyle): Txt {
     text: value,
     fontFamily: stage.theme.font,
     fontSize: style.size,
-    fontWeight: style.weight ?? 400,
+    fontWeight: style.weight === 800 ? stage.theme.heading_weight : style.weight ?? 400,
     fill: style.color ?? stage.theme.text,
     lineHeight: style.size * 1.18,
     letterSpacing: style.spacing ?? 0,
