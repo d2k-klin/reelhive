@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-16
+
+### Added
+- Five new [bundled tracks](https://github.com/d2k-klin/reelhive/blob/v0.20.0/assets/music/README.md) include Happy Moments, Bright Eyes, Catchy Swing, City Sunshine and Exploration Theme.
+- Choose Happy, Cheerful or Professional in Studio and saved defaults. Preview tracks by mood or pick an exact recording at any customization level.
+
+### Changed
+- [Year in Review](https://github.com/d2k-klin/reelhive/blob/v0.20.0/docs/year-in-review.md) features Happy Moments, Bright Eyes and Catchy Swing alongside the default Feel Good. Try `--music happy-moments.mp3` or `--music none`. Saved recap briefs reflect the selected track’s mood.
+
+Install from the [source checkout](https://github.com/d2k-klin/reelhive/blob/v0.20.0/docs/getting-started.md) to include the music library and renderer.
+
 ## [0.19.0] - 2026-12-16
 
 ### Changed

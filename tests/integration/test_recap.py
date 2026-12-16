@@ -247,6 +247,26 @@ def test_showcase_collects_committed_media_and_freezes_the_plan(config, tmp_path
         media_path(config.runs_dir, "../app.png")
 
 
+@pytest.mark.parametrize(
+    ("track", "mood"),
+    [
+        ("happy-moments.mp3", "happy"),
+        ("bright-eyes.mp3", "cheerful"),
+        ("catchy-swing.mp3", "cheerful"),
+        ("city-sunshine.mp3", "professional"),
+        ("exploration-theme.mp3", "professional"),
+    ],
+)
+def test_recap_keeps_selected_soundtrack_and_mood(config, track, mood):
+    plan = analyze(RecapRequest(highlights=["Team day"]))
+    plan.music = track
+    brief = recap_brief(plan)
+    assert brief.music_track == track and brief.music_mood == mood
+    service = Service(config, spec_only=True)
+    spec = service.load(service.run(brief).run_dir).spec
+    assert spec.music.endswith("/" + track)
+
+
 def test_music_and_sparse_motivational_notes(config):
     from conftest import StubTTS
 

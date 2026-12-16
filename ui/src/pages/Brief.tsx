@@ -11,7 +11,7 @@ import {readable} from '../../../renderer/src/themes/contrast';
 import {briefSchema} from '../schemas/brief';
 import {withScreenshotDefaults} from '../schemas/screenshots';
 import {request, download, fileUrl, type Brief, type Run, type Config} from '../api/client';
-import {Field, ErrorNote, VoiceFields} from '../components/common';
+import {Field, ErrorNote, VoiceFields, musicMoods, MusicMoodOptions} from '../components/common';
 const styles = {
  classic: ['Classic','Balanced movement and rounded accents.'],
  minimal: ['Minimal','Quiet fades, restrained type and a clean background.'],
@@ -47,7 +47,9 @@ export function BriefPage() {
  const settings=useQuery({queryKey:['settings'],queryFn:()=>request<Config>('/settings')});
  const providers=useQuery({queryKey:['providers'],queryFn:()=>request<Record<string,any>>('/providers/status')});
  const health=useQuery({queryKey:['health'],queryFn:()=>request<{credit_disabled:boolean}>('/health')});
- const music=useQuery({queryKey:['music'],queryFn:()=>request<{file:string;mood:string;title?:string}[]>('/music')});
+ const music=useQuery({queryKey:['music'],queryFn:()=>request<{file:string;mood:NonNullable<Brief['music_mood']>;title?:string}[]>('/music')});
+ const sample=music.data?.find(t=>brief.music_track ? t.file===brief.music_track : t.mood===brief.music_mood);
+ const groups=Object.entries(musicMoods).sort(([a],[b])=>Number(b===brief.music_mood)-Number(a===brief.music_mood));
  useEffect(()=>{if(settings.data&&!localStorage.getItem('reelhive-draft'))reset({...initial,...settings.data.defaults});},[settings.data,reset]);
  useEffect(()=>{const sub=watch(value=>localStorage.setItem('reelhive-draft',JSON.stringify(value)));return()=>sub.unsubscribe();},[watch]);
  const operation=async(fn:()=>Promise<void>)=>{setBusy(true);setError(null);try{await fn();}catch(e){setError(e);}finally{setBusy(false);}};
@@ -69,7 +71,27 @@ export function BriefPage() {
  {health.data?.credit_disabled?<p className="muted">Credit is off (environment variable).</p>:<Field label="Made with ReelHive credit"><select {...register('credit')}><option value="end">End card</option><option value="corner">Corner</option></select></Field>}</section><section id="audio"><div className="section-title"><span>03</span><div><h2>Voice & sound</h2><p>Turn on what your story needs.</p></div></div>
  <div className="option-group"><div className="toggles"><span className="toggle"><label className="check"><input type="checkbox" {...register('narration')}/>Narrator voice</label></span><span className="toggle"><label className="check"><input type="checkbox" {...register('captions')}/>Captions</label><Help label="Captions">Show the narration on screen in short phrases, each word lighting up as it is spoken. Timed from the recorded voice, so they also work with the narrator turned off, for videos that autoplay muted. Narrated videos always come with subtitle files too.</Help></span></div>{(brief.narration!==false || brief.captions)&&<div className="conditional-fields"><p className="group-hint">{brief.narration===false ? 'Voice timing is used to synchronize your captions.' : 'Choose how your narrator sounds.'}</p>{brief.voice&&<VoiceFields value={brief.voice} onChange={value=>setValue('voice',value)}/>}<Button type="button" className="text-button" disabled={busy} onClick={()=>operation(async()=>{const b=await request<Blob>('/voices/preview','POST',brief.voice);const u=URL.createObjectURL(b);const a=new Audio(u);a.onended=()=>URL.revokeObjectURL(u);await a.play();})}><Play size={15}/>Preview voice</Button></div>}</div>
  <div className="option-group"><div className="toggles"><span className="toggle"><label className="check"><input type="checkbox" {...register('music')}/>Background music</label></span></div>
- {brief.music!==false&&<div className="conditional-fields"><div className="row"><Field label="Music mood"><select {...register('music_mood')}><option>tech</option><option>calm</option><option>upbeat</option><option>dramatic</option><option>inspiring</option></select></Field><Field label="Music volume"><input type="range" min="0" max="1" step="0.05" {...register('music_volume',{valueAsNumber:true})}/></Field></div><Field label="Music track"><select {...register('music_track')}><option value="">Let the composer choose</option>{music.data?.map(t=><option key={t.file} value={t.file}>{t.title||t.file}</option>)}</select></Field>{music.data?.filter(t=>brief.music_track?t.file===brief.music_track:t.mood===brief.music_mood).slice(0,1).map(t=><audio key={t.file} controls aria-label={`${t.title||t.mood} music sample`} src={`/api/music/${t.file}?token=${encodeURIComponent(sessionStorage.getItem('reelhive-token')||'')}`}/>)}</div>}</div>
+ {brief.music!==false&&<div className="conditional-fields">
+  <div className="row">
+   <Field label="Music mood"><select {...register('music_mood',{setValueAs:v=>v||null,onChange:()=>setValue('music_track','')})} value={brief.music_mood||''}>
+    <option value="">Any mood</option><MusicMoodOptions/>
+   </select></Field>
+   <Field label="Music volume"><input type="range" min="0" max="1" step="0.05" {...register('music_volume',{valueAsNumber:true})}/></Field>
+  </div>
+  <Field label="Music track"><select {...register('music_track',{onChange:e=>{
+   const track=music.data?.find(t=>t.file===e.target.value);
+   if(track)setValue('music_mood',track.mood);
+  }})} value={brief.music_track||''}>
+   <option value="">Let the composer choose</option>
+   {groups.map(([mood,label])=>{
+    const tracks=music.data?.filter(t=>t.mood===mood);
+    return tracks?.length ? <optgroup key={mood} label={label}>
+     {tracks.map(t=><option key={t.file} value={t.file}>{t.title||t.file}</option>)}
+    </optgroup> : null;
+   })}
+  </select></Field>
+  {sample&&<audio key={sample.file} controls preload="metadata" aria-label={`${sample.title||sample.mood} music sample`} src={`/api/music/${sample.file}?token=${encodeURIComponent(sessionStorage.getItem('reelhive-token')||'')}`}/>}
+ </div>}</div>
  <div className="toggles finishing-options"><span className="toggle"><label className="check"><input type="checkbox" {...register('sound_effects')}/>Sound effects</label><Help label="Sound effects">A sound designer may add a quiet effect where the picture earns one: a whoosh as the product arrives, a click as the camera lands on a control, a chime on the call to action. At most one per half minute, and often none.</Help></span><span className="toggle"><label className="check"><input type="checkbox" {...register('cold_open')}/>Hook before intro</label><Help label="Hook before intro">Open on the first line of the story and show the product's title screen after it. Off, the video opens with the title screen.</Help></span></div>
 
  </section>

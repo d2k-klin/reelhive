@@ -16,7 +16,7 @@ For example, enter “Hosted our first workshop” and “Published our onboardi
 
 Choose **Review highlights**. Open **Source checks** for previews, missing data and hosted statistics. Use the up and down arrows to order the story. Remove any thumbnail with its × button and use **Add image** to attach PNG, JPEG or WebP stills to a moment. Place extra images on their own highlight if a monthly chart occupies the frame. The director can choose the cover images. Otherwise ReelHive samples the remaining images automatically.
 
-Preview a **Background music** track or select **No music**. The default is *Feel Good*, a relaxed beat that leaves room for narration. For a calm ambient track, choose *Another August*. Try *Lifewave 2k* for a lift, or *First Light Particles* for a softer piano bed. The [library](../assets/music/README.md) lists artists and sources.
+Preview a **Background music** track or select **No music**. The default is *Feel Good*, a relaxed beat that leaves room for narration. For a celebratory ending, try *Happy Moments* with orchestral piano. Choose *Bright Eyes* for piano and whistling or *Catchy Swing* for a playful beat. Under **More from the library**, try *City Sunshine* for corporate pop or *Exploration Theme* for subtle piano and synth. The [library](../assets/music/README.md) lists artists and sources.
 
 Studio starts with **Motivational narrator** enabled. Change the voice, rewrite the opening, chapter and closing notes, or leave any note blank for a pause. Each spoken line can have up to 120 characters. Scenes expand to fit the recorded voice and the export includes selectable subtitles. First use may download Kokoro model and voice files. Disable narration and choose **No music** for a silent export.
 
@@ -27,7 +27,7 @@ The CLI supports the same sources. Preview prints the proposed story. Remove `--
 ```bash
 uv run reelhive recap --project "Studio" --year 2026 \
   --repo ~/projects/website --repo ~/projects/app --capture --github-stats \
-  --highlight "Held our first community workshop" --music lifewave-2k.mp3 --narrate --preview
+  --highlight "Held our first community workshop" --music happy-moments.mp3 --narrate --preview
 
 uv run reelhive recap --project "Design team" --format 16:9 --mr-d \
   --highlight "Welcomed three new designers" --highlight "Published our design system"

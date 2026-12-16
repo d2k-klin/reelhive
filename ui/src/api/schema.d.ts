@@ -991,7 +991,7 @@ export interface components {
              */
             theme: "default" | "dark" | "brand";
             /** Music Mood */
-            music_mood?: ("calm" | "upbeat" | "tech" | "dramatic" | "inspiring") | null;
+            music_mood?: ("calm" | "upbeat" | "tech" | "dramatic" | "inspiring" | "cheerful" | "professional" | "happy") | null;
             /** Cta Url */
             cta_url?: string | null;
             /** @description Opening screen text; when set it is used exactly. Otherwise the agents write it */
@@ -1373,7 +1373,7 @@ export interface components {
              */
             voice: components["schemas"]["Voice"];
             /** Music Mood */
-            music_mood?: ("calm" | "upbeat" | "tech" | "dramatic" | "inspiring") | null;
+            music_mood?: ("calm" | "upbeat" | "tech" | "dramatic" | "inspiring" | "cheerful" | "professional" | "happy") | null;
             /**
              * Credit
              * @default end

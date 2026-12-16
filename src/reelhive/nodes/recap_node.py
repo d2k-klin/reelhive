@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from math import ceil
 
-from reelhive.audio.music_library import MUSIC_DIR
+from reelhive.audio.music_library import MUSIC_DIR, load_manifest
 from reelhive.core.context import RunContext
 from reelhive.core.recap_media import media_path
 from reelhive.nodes.base import FunctionNode
@@ -54,7 +54,7 @@ def recap_brief(plan: Recap) -> Brief:
         music_track=plan.music,
         music_volume=0.075,
         sound_effects=False,
-        music_mood="inspiring",
+        music_mood=next((t["mood"] for t in load_manifest() if t["file"] == plan.music), None) if plan.music else None,
         recap=plan,
     )
 

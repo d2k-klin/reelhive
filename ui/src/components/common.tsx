@@ -15,6 +15,13 @@ export function Field({label, children, hint}: {label: string; children: ReactNo
  const explanation = fieldHelp[label] || (label.startsWith('Duration') ? fieldHelp.Seconds : undefined);
  return <div className="field"><div className="field-heading">{labelled ? <label htmlFor={id}>{label}</label> : <span id={id}>{label}</span>}{explanation && <Help label={label}>{explanation}</Help>}</div>{controls.map(child => isValidElement<Record<string, unknown>>(child) && ['input','select','textarea'].includes(String(child.type)) ? cloneElement(child, {id, 'aria-describedby': hint ? `${id}-hint` : undefined}) : child)}{hint && <small id={`${id}-hint`}>{hint}</small>}</div>;
 }
+export const musicMoods: Record<NonNullable<Brief['music_mood']>, string> = {
+ cheerful:'Cheerful', professional:'Professional', happy:'Happy', tech:'Tech',
+ calm:'Calm', upbeat:'Upbeat', dramatic:'Dramatic', inspiring:'Inspiring',
+};
+export function MusicMoodOptions() {
+ return Object.entries(musicMoods).map(([mood,label])=><option key={mood} value={mood}>{label}</option>);
+}
 export function ErrorNote({error}: {error: unknown}) {return error ? <p role="alert" className="error"><AlertCircle size={18}/>{error instanceof Error ? error.message : String(error)}</p> : null;}
 export function Status({value}: {value: string}) {const busy=['drafting','producing','running','queued','regenerating'].includes(value);return <span className={`status ${value}`}>{busy ? <LoaderCircle size={14} className="spin"/> : value==='done' ? <Check size={14}/> : <Circle size={12}/>} {value.replaceAll('_',' ')}</span>;}
 const mascotArt = {laptop: mascot, walking, working, presenting, inspecting};

@@ -20,6 +20,10 @@ A brief is a YAML file of **notes**, not copy. Write the audience, story, key po
 | `voice.gender` | `female` \| `male` | `female` | |
 | `closing` | text, ≤200 | required | The idea of the closing call to action. The agents polish it into a finished line; it is never copied verbatim |
 | `credit` | `end` \| `corner` | `end` | Hide with `REELHIVE_DISABLE_CREDIT=true` (env only) |
+| `music` | true/false | `true` | Add background music. Off skips the music agent |
+| `music_mood` | `calm` \| `upbeat` \| `dramatic` \| `inspiring` \| `tech` \| `cheerful` \| `professional` \| `happy` | chosen by the music agent | |
+| `music_track` | file name | chosen by the music agent | An exact [library track](../assets/music/manifest.json) overrides the mood |
+| `music_volume` | 0-1 | `0.3` | Music level under the voice, before ducking |
 | `visuals` | block | none | See [visuals.md](visuals.md) |
 
 At `low`, accent and speed are fixed to `us` and `1.0`, and production starts straight after the script.
@@ -40,7 +44,6 @@ Every video opens with a 3-second intro screen: the product name, a one-line tag
 | `brand.colors` | up to 3 `#rrggbb` | none | Accent, background, text |
 | `brand.logo` | path | none | Copied into the run folder, shown in a corner |
 | `theme` | `default` \| `dark` \| `brand` | `default` | [Match visuals](templates.md), keep a dark background, or customize brand colors. Explicit colors take priority. |
-| `music_mood` | `calm` \| `upbeat` \| `dramatic` \| `inspiring` \| `tech` | chosen by the music agent | |
 | `cta_url` | text, ≤60 | none | Shown small under the closing call to action, and on the intro screen when there is no `website` |
 | `intro` | `title` (≤40), `tagline` (≤80, optional) | written by the `scenes` agent | The intro screen's words, used exactly as written. Briefs that supply their own `scenes` get an intro only when this is set |
 
@@ -51,12 +54,9 @@ Medium pauses after the script. Edit `runs/<run>/script.json` if you like, then 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `scenes` | list of 1-40 scenes | planned by the `scenes` agent | Each scene: `index`, `template`, `text` (per template, see [templates.md](templates.md)), `narration`, optional `feature`, `duration_override` (0.5-180 s), `voice_override` (gender, accent, speed), `visual_request` (`kind`, `image`, `clip`, `route`, `region`, `prompt`), `hold` (0-3 s of stillness after the voice), on `image-full` / `screenshot-pan` a `layout` (`center`, `split-left`, `split-right`), and on `photo` a `motion` (`push_in`, `pull_out`, `pan_left`, `pan_right`) |
-| `music_track` | file name | chosen by the music agent | A track listed in `assets/music/manifest.json` |
-| `music_volume` | 0-1 | `0.3` | Music level under the voice, before ducking |
 | `captions` | true/false | `false` | Word-by-word captions: the narration in short phrases below the content, each word lighting up as it is spoken. Timed from the recorded voice (Kokoro's word timestamps), so they also work with `narration: false` for videos that autoplay muted. With narration on, every video also gets `video.srt` and `video.vtt` subtitle files and a selectable subtitle track, whatever this setting |
 | `frame_review` | true/false | `false` | Send one rendered frame per shot to the review provider for an art director's review. The local layout checks always run; this adds a vision model's judgement and sends the frames (which can show your product). Skipped with Copilot |
 | `narration` | true/false | `true` | Mix the voice-over in. Off still voices each scene to time it, but the video has no voice |
-| `music` | true/false | `true` | Add background music. Off skips the music agent |
 | `cold_open` | true/false | `false` | Open on the hook and show the intro screen after it. Off, the video opens with the intro screen |
 | `sound_effects` | true/false | `true` | Let the sound designer add a few quiet effects (a whoosh on a key cut, a click as the camera lands on a control, a chime on the call to action) only where the picture earns one: at most one per started half minute, often none. Off skips it |
 

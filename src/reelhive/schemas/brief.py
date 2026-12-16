@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from reelhive.schemas.music import MusicMood
 from reelhive.schemas.recap import Recap
 from reelhive.schemas.scene_spec import Direction, IntroText, Scene
 from reelhive.schemas.voice import Voice
@@ -168,7 +169,7 @@ class Brief(Options):
     website_style: bool = True
     brand: Brand = Brand()
     theme: Literal["default", "dark", "brand"] = "default"
-    music_mood: Literal["calm", "upbeat", "dramatic", "inspiring", "tech"] | None = None
+    music_mood: MusicMood | None = None
     cta_url: str | None = Field(None, max_length=60)
     intro: IntroText | None = Field(
         None, description="Opening screen text; when set it is used exactly. Otherwise the agents write it"

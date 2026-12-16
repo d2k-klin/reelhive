@@ -10,7 +10,10 @@ import './recap.css';
 type Plan = components['schemas']['Recap'];
 type Sources = components['schemas']['RecapRequest'];
 type Track = {file:string; title:string; artist?:string};
-const featured = ['feel-good.mp3','another-august.mp3','lifewave-2k.mp3','first-light-particles.mp3','vaporware-piano.mp3','piano-acoustic-bass.mp3'];
+const featured = [
+  'feel-good.mp3','happy-moments.mp3','bright-eyes.mp3','catchy-swing.mp3',
+  'another-august.mp3','lifewave-2k.mp3','first-light-particles.mp3','vaporware-piano.mp3','piano-acoustic-bass.mp3',
+];
 const imageUrl = (key:string)=>apiUrl('/recaps/media/'+key);
 const currentYear = new Date().getUTCFullYear();
 const lines = (text:string) => text.split('\n').map(line=>line.trim()).filter(Boolean);

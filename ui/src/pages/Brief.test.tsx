@@ -9,6 +9,9 @@ vi.mock('../api/client',()=>({
  request:vi.fn(async(path:string)=>path==='/music' ? [
   {file:'tech.mp3',mood:'tech',title:'Tech track'},
   {file:'calm.mp3',mood:'calm',title:'Calm track'},
+  {file:'catchy-swing.mp3',mood:'cheerful',title:'Catchy Swing'},
+  {file:'exploration-theme.mp3',mood:'professional',title:'Exploration Theme'},
+  {file:'feel-good.mp3',mood:'happy',title:'Feel Good'},
  ] : path==='/settings' ? {defaults:{}} : {}),
  download:vi.fn(),fileUrl:vi.fn(),
 }));
@@ -17,6 +20,25 @@ beforeEach(()=>{localStorage.clear();sessionStorage.clear();});
 afterEach(cleanup);
 
 describe('background music selection',()=>{
+ it('previews the selected mood, follows an exact track and releases it on a mood change',async()=>{
+  const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+  render(<QueryClientProvider client={client}><MemoryRouter><BriefPage/></MemoryRouter></QueryClientProvider>);
+  await screen.findByRole('option',{name:'Catchy Swing'});
+  const mood=screen.getByLabelText('Music mood') as HTMLSelectElement;
+  const track=screen.getByLabelText('Music track') as HTMLSelectElement;
+  fireEvent.change(mood,{target:{value:'cheerful'}});
+  expect(track.querySelector('optgroup')?.label).toBe('Cheerful');
+  expect(screen.getByLabelText('Catchy Swing music sample').getAttribute('src')).toContain('/api/music/catchy-swing.mp3');
+  fireEvent.change(track,{target:{value:'exploration-theme.mp3'}});
+  expect(mood.value).toBe('professional');
+  expect(track.value).toBe('exploration-theme.mp3');
+  expect(screen.getByLabelText('Exploration Theme music sample')).toBeTruthy();
+  fireEvent.change(mood,{target:{value:'happy'}});
+  expect(track.value).toBe('');
+  expect(screen.getByLabelText('Feel Good music sample')).toBeTruthy();
+  fireEvent.change(mood,{target:{value:''}});
+  expect(JSON.parse(localStorage.getItem('reelhive-draft')!).music_mood).toBeNull();
+ });
  it.each(['Low','Medium','High'])('allows music selection at %s customization',async(level)=>{
   const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
   render(<QueryClientProvider client={client}><MemoryRouter><BriefPage/></MemoryRouter></QueryClientProvider>);

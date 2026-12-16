@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ReelHive local API",
-    "version": "0.19.0"
+    "version": "0.20.0"
   },
   "paths": {
     "/api/health": {
@@ -2252,7 +2252,10 @@
                   "upbeat",
                   "tech",
                   "dramatic",
-                  "inspiring"
+                  "inspiring",
+                  "cheerful",
+                  "professional",
+                  "happy"
                 ]
               },
               {
@@ -3102,7 +3105,10 @@
                   "upbeat",
                   "tech",
                   "dramatic",
-                  "inspiring"
+                  "inspiring",
+                  "cheerful",
+                  "professional",
+                  "happy"
                 ]
               },
               {
